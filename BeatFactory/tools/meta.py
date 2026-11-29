@@ -85,6 +85,34 @@ CLOSERS = ["Drop a comment if you write to it.", "Tag me if you use it – I che
            "Use it for your next freestyle or a real song.", "Turn it up – the 808 hits different."]
 
 
+SECTION_NAMES = {"intro": "Intro", "hook": "Hook", "verse": "Verse", "bridge": "Bridge", "outro": "Outro", "switch": "Beat Switch"}
+
+
+def chapters(meta):
+    """YouTube-Kapitel aus dem Arrangement: erstes bei 0:00, mind. 3 Kapitel à ≥ 10 s – sonst leer (YouTube ignoriert sie dann)."""
+    out, seen = [], {}
+    for s in meta.get("sections") or []:
+        name = SECTION_NAMES.get(s["section"], s["section"].title())
+        seen[name] = seen.get(name, 0) + 1
+        label = f"{name} {seen[name]}" if name in ("Hook", "Verse") and seen[name] > 1 else name
+        t = int(round(s["start_sec"]))
+        if out and t - out[-1][0] < 10:
+            continue
+        out.append((t, label))
+    if not out or out[0][0] != 0 or len(out) < 3:
+        return ""
+    return "\n".join(f"{t // 60}:{t % 60:02d} {label}" for t, label in out)
+
+
+def pinned_comment(meta, cfg):
+    L = cfg.get("links", {})
+    lines = [f"🔥 Lease / buy \"{meta['name']}\": {L.get('beatstore', '')}"]
+    if L.get("free_beat_signup"):
+        lines.append(f"🎁 Free beat pack: {L['free_beat_signup']}")
+    lines.append("Rate it 1-10 👇 and tell me which artist should hop on this")
+    return "\n".join(lines)
+
+
 def title_year():
     """Type-Beat-Titel tragen ab November schon das nächste Jahr (Suchende tippen „… type beat 2027“)."""
     import datetime
@@ -111,6 +139,8 @@ def auto(meta, cfg):
         random.choice(OPENERS).format(name=f'"{meta["name"]}"', vibe=vibe.lower(), genre=genre) + " "
         + random.choice(CLOSERS).format(genre=genre),
         f"🎹 BPM: {meta['bpm']:g} | Key: {meta['key']}",
+        "",
+        chapters(meta),
         f"prod. {cfg['producer_name']}",
         "",
         "FREE for non-profit use only – credit required: (prod. " + cfg["producer_name"] + ")",
@@ -129,7 +159,8 @@ def auto(meta, cfg):
         tags += [f"{genre.lower()} type beat", genre.lower()]
     tags += [f"{meta['bpm']:g} bpm type beat", "free type beat"]
     return {"title": title, "description": desc, "tags": list(dict.fromkeys(tags))[:12], "thumb_text": "",
-            "short_title": f'{a_title} Type Beat - "{meta["name"]}" #shorts', "source": "auto"}
+            "short_title": f'{a_title} Type Beat - "{meta["name"]}" #shorts', "pinned_comment": pinned_comment(meta, cfg),
+            "vibe": vibe, "source": "auto"}
 
 
 def main():

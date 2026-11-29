@@ -18,6 +18,9 @@ Styleguide (verbindlich, wird von tools/meta.py + tools/pruefer.py geprüft):
 - Tags: 5–12 (Artist + type beat, Artist + type beat <JAHR>, Genre type beat, 1 Falschschreibung, BPM).
 - thumb_text: 1 Wort oder leer (Vibe/Name), nie den Titel wiederholen. Wenn die Daten zeigen, dass Thumbnails OHNE Text besser laufen: leer lassen.
 - Zusätzlich `"vibe": "<Vibe-Wort>"` in upload speichern (für die Auswertung).
+- **Kapitel** nach den BPM/Key-Zeilen einfügen: Ausgabe von `python -c "import sys;sys.path.insert(0,'tools');import meta,bf,json;print(meta.chapters(json.load(open('01_beats/<beat>/meta.json'))))"` (erstes Kapitel 0:00, mind. 3). Kapitel helfen Rappern, direkt zur Hook zu springen.
+- `"pinned_comment"`: Kauf-Link + Free-Beat-Link + eine Frage („which artist should hop on this?“) – wird nach dem Upload manuell angepinnt.
+- `"title_variants"`: 2 weitere Titel für YouTubes „Testen & vergleichen“ (Titel-Test). Nur EINE Sache ändern (z. B. anderer 2. Artist ODER anderes Vibe-Wort ODER BPM/Key-Variante), alle müssen den Styleguide erfüllen.
 
 Schreibe das `upload`-Objekt direkt in `01_beats/<beat>/meta.json` (Format siehe CLAUDE.md) mit `"source": "claude"`.
 Danach `python tools/meta.py check` – alles mit FIX korrigieren, bis OK.

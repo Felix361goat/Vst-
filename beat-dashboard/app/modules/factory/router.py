@@ -115,6 +115,19 @@ def reminders():
         if 0 <= age <= 3 and f"ab:{v['video_id']}" not in done:
             out.append({"id": f"ab:{v['video_id']}", "text": f"Thumbnail-A/B-Test („Testen & vergleichen“, bis zu 3 Varianten) für „{v['title']}“ starten",
                         "link": f"https://studio.youtube.com/video/{v['video_id']}/edit"})
+        bd = v.get("beat_dir")
+        meta = json.loads((bf_root() / "01_beats" / bd / "meta.json").read_text(encoding="utf-8")) if bd and (bf_root() / "01_beats" / bd / "meta.json").exists() else {}
+        up = meta.get("upload") or {}
+        if 0 <= age <= 7 and up.get("pinned_comment") and f"pin:{v['video_id']}" not in done:
+            out.append({"id": f"pin:{v['video_id']}", "text": f"Kommentar anpinnen bei „{v['title']}“: {up['pinned_comment'][:140]}",
+                        "link": f"https://www.youtube.com/watch?v={v['video_id']}", "copy": up["pinned_comment"]})
+        if 0 <= age <= 7 and f"end:{v['video_id']}" not in done:
+            out.append({"id": f"end:{v['video_id']}", "text": f"Endbildschirm (letzte 20 s) bei „{v['title']}“: bestes Video + Lane-Playlist + Abonnieren",
+                        "link": f"https://studio.youtube.com/video/{v['video_id']}/editor"})
+        sh = (meta.get("youtube") or {}).get("short")
+        if sh and 0 <= age <= 7 and f"rel:{sh}" not in done:
+            out.append({"id": f"rel:{sh}", "text": f"Short von „{v['title']}“: „Ähnliches Video“ auf das Hauptvideo setzen (Short → Haupt-Video-Klicks)",
+                        "link": f"https://studio.youtube.com/video/{sh}/edit"})
         if 7 <= age <= 10 and v.get("ctr") is not None and v["ctr"] < 0.03 and f"ctr:{v['video_id']}" not in done:
             out.append({"id": f"ctr:{v['video_id']}", "text": f"CTR nur {v['ctr'] * 100:.1f} % bei „{v['title']}“ – Thumbnail/Titel tauschen?",
                         "link": f"https://studio.youtube.com/video/{v['video_id']}/edit"})

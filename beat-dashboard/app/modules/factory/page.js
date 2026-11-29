@@ -49,7 +49,7 @@ async function tabHome(el) {
     <div class="grid2">
       <div class="card"><h3>Nächster Beat</h3>${raw(brief.length ? briefCards(brief.slice(0, 3)) : '<p class="small muted">Noch kein Brief. In Claude: „Was soll ich als Nächstes machen?“ – oder Sonntag kommt er automatisch.</p>')}
         ${raw(o.briefs ? html`<p class="small muted">Stand: ${o.briefs.ts}</p>` : '')}</div>
-      <div class="card"><h3>To-dos in YouTube Studio</h3>${raw(o.reminders.length ? html`<ul class="checks">${o.reminders.map(r => raw(html`<li><label class="switch small"><input type="checkbox" data-done="${r.id}"> ${r.text} <a href="${r.link}" target="_blank" rel="noopener">Studio ↗︎</a></label></li>`))}</ul>` : '<p class="small muted">Nichts offen.</p>')}
+      <div class="card"><h3>To-dos in YouTube Studio</h3>${raw(o.reminders.length ? html`<ul class="checks">${o.reminders.map(r => raw(html`<li><label class="switch small"><input type="checkbox" data-done="${r.id}"> ${r.text} <a href="${r.link}" target="_blank" rel="noopener">öffnen ↗︎</a>${raw(r.copy ? html` <a href="#" data-copy="${r.copy}">kopieren</a>` : '')}</label></li>`))}</ul>` : '<p class="small muted">Nichts offen.</p>')}
         <p class="small muted">Diese Schritte darf das Tool absichtlich nicht selbst machen (nur Upload-Rechte).</p></div>
     </div>
     <div class="card"><h3>Lanes</h3>${raw(lanes.length ? laneTable(lanes, 'lane') : '<p class="small muted">Noch keine Videos mit Beat-Infos synchronisiert.</p>')}</div>
@@ -58,6 +58,7 @@ async function tabHome(el) {
       <div class="card"><h3>Wochenreport</h3>${raw(o.report ? html`<p class="small muted">${o.report.ts}</p><div class="small" style="white-space:pre-wrap">${(o.report.body || '').slice(0, 900)}</div>` : '<p class="small muted">Kommt jeden Sonntag.</p>')}</div>
     </div>
     <p class="small muted">Letzter Sync: ${o.last_sync || 'noch nie'} · Ordner: ${o.root}</p>`;
+  el.querySelectorAll('[data-copy]').forEach(a => a.addEventListener('click', async e => { e.preventDefault(); await navigator.clipboard.writeText(a.dataset.copy).catch(() => {}); toast('Kopiert', 'ok'); }));
   el.querySelectorAll('[data-done]').forEach(cb => cb.addEventListener('change', async () => { await api('/api/factory/reminders/done', { method: 'POST', body: { id: cb.dataset.done } }); cb.closest('li').remove(); }));
 }
 
