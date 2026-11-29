@@ -1,0 +1,1 @@
+Drum-Sets als Ordner, z. B. BOUNCE1_104bpm_808C/hook_kick.wav (siehe ANLEITUNG.md)

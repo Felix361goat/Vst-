@@ -1,0 +1,22 @@
+# NIE ins Repo: Zugangsdaten
+secrets/*
+!secrets/LIESMICH.txt
+# deine Musik, Bilder und Daten bleiben lokal
+00_inbox/*
+!00_inbox/HIER_MELODIEN_REIN.txt
+01_beats/*
+!01_beats/LIESMICH.txt
+drums/**/*.wav
+drums/**/*.mp3
+drums/**/*.flac
+covers/pool/*
+!covers/pool/LIESMICH.txt
+covers/*.jpg
+covers/*.png
+tags/*.wav
+state/*
+!state/LIESMICH.txt
+_papierkorb/
+_tmp_*
+__pycache__/
+*.pyc

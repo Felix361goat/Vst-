@@ -1,0 +1,11 @@
+numpy
+scipy
+pillow
+tzdata
+google-api-python-client
+google-auth-oauthlib
+google-auth
+requests
+mcp[cli]>=2.0
+fpdf2
+opencv-python-headless

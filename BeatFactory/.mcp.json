@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "beatfactory": {
+      "command": "python",
+      "args": ["tools/mcp_server.py"],
+      "env": {"PYTHONIOENCODING": "utf-8"}
+    }
+  }
+}

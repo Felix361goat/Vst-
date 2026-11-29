@@ -1,0 +1,287 @@
+{
+  "producer_name": "DEIN PRODUCER-NAME",
+  "links": {
+    "beatstore": "https://www.beatstars.com/DEINNAME",
+    "email": "deine@mail.com",
+    "instagram": "https://instagram.com/DEINNAME",
+    "free_beat_signup": "",
+    "mailerlite_form": ""
+  },
+  "mix": {
+    "target_lufs": -9.0,
+    "true_peak_db": -1.0,
+    "stem_gains_db": {
+      "melody": 0.0,
+      "kick": -2.0,
+      "snare": -4.0,
+      "clap": -4.0,
+      "hats": -8.0,
+      "perc": -9.0,
+      "808": -3.0,
+      "bass": -3.0,
+      "fx": -10.0,
+      "other": -6.0
+    },
+    "pre_hook_dropout_beats": 1,
+    "intro_lowpass_hz": 900,
+    "outro_fade_bars": 4
+  },
+  "voice_tag": {
+    "file": "tags/voicetag.wav",
+    "gain_db": -2.0,
+    "at_bars": [
+      0,
+      20,
+      52
+    ]
+  },
+  "templates": {
+    "standard": [
+      {
+        "section": "intro",
+        "bars": 4
+      },
+      {
+        "section": "hook",
+        "bars": 16
+      },
+      {
+        "section": "verse",
+        "bars": 16
+      },
+      {
+        "section": "hook",
+        "bars": 16
+      },
+      {
+        "section": "bridge",
+        "bars": 8
+      },
+      {
+        "section": "hook",
+        "bars": 16
+      },
+      {
+        "section": "outro",
+        "bars": 4
+      }
+    ],
+    "kurz": [
+      {
+        "section": "intro",
+        "bars": 4
+      },
+      {
+        "section": "hook",
+        "bars": 16
+      },
+      {
+        "section": "verse",
+        "bars": 16
+      },
+      {
+        "section": "hook",
+        "bars": 16
+      },
+      {
+        "section": "outro",
+        "bars": 4
+      }
+    ],
+    "lang": [
+      {
+        "section": "intro",
+        "bars": 8
+      },
+      {
+        "section": "hook",
+        "bars": 16
+      },
+      {
+        "section": "verse",
+        "bars": 16
+      },
+      {
+        "section": "hook",
+        "bars": 16
+      },
+      {
+        "section": "verse",
+        "bars": 16
+      },
+      {
+        "section": "bridge",
+        "bars": 8
+      },
+      {
+        "section": "hook",
+        "bars": 16
+      },
+      {
+        "section": "outro",
+        "bars": 8
+      }
+    ]
+  },
+  "default_template": "standard",
+  "section_fallbacks": {
+    "intro": {
+      "from": "hook",
+      "stems": []
+    },
+    "verse": {
+      "from": "hook",
+      "stems": [
+        "kick",
+        "snare",
+        "clap",
+        "hats",
+        "perc",
+        "808",
+        "bass"
+      ],
+      "melody_db": -2.0
+    },
+    "bridge": {
+      "from": "hook",
+      "stems": [
+        "hats",
+        "perc"
+      ],
+      "melody_db": 0.0
+    },
+    "outro": {
+      "from": "hook",
+      "stems": [
+        "hats"
+      ]
+    }
+  },
+  "video": {
+    "fps": 30,
+    "visualizer": "waves",
+    "short_seconds": 25,
+    "crf": 23
+  },
+  "thumbnail": {
+    "font": "C:/Windows/Fonts/arialbd.ttf",
+    "text_color": "#FFFFFF",
+    "accent_color": "#39FF14"
+  },
+  "schedule": {
+    "timezone": "Europe/Vienna",
+    "slots": [
+      "Tue 23:30",
+      "Thu 23:30",
+      "Sat 23:30"
+    ],
+    "upload_shorts_to_youtube": true,
+    "short_offset_hours": 1,
+    "note": "Slots fuer US-Publikum (23:00-01:00 Wiener Zeit). Nach ~4 Wochen Daten: python tools/insights.py slots"
+  },
+  "display_names": {
+    "jhus": "J Hus",
+    "j-hus": "J Hus",
+    "nemzzz": "Nemzzz",
+    "dave": "Dave",
+    "centralcee": "Central Cee",
+    "cench": "Central Cee",
+    "headie": "Headie One",
+    "burna": "Burna Boy",
+    "ukrap": "UK Rap",
+    "afroswing": "Afroswing",
+    "hoodtrap": "Hoodtrap",
+    "afrobeats": "Afrobeats",
+    "ukdrill": "UK Drill",
+    "babyfaceray": "Babyface Ray",
+    "babyface-ray": "Babyface Ray",
+    "bfr": "Babyface Ray",
+    "ray": "Babyface Ray",
+    "veeze": "Veeze",
+    "babytron": "BabyTron",
+    "tron": "BabyTron",
+    "teegrizzley": "Tee Grizzley",
+    "tee-grizzley": "Tee Grizzley",
+    "teegrizz": "Tee Grizzley",
+    "42dugg": "42 Dugg",
+    "dugg": "42 Dugg",
+    "xaviersobased": "xaviersobased",
+    "xavier": "xaviersobased",
+    "rioda": "Rio Da Yung OG",
+    "riodayungog": "Rio Da Yung OG",
+    "icewear": "Icewear Vezzo",
+    "icewearvezzo": "Icewear Vezzo",
+    "sadaa": "Sada Baby",
+    "sadababy": "Sada Baby",
+    "kashdoll": "Kash Doll",
+    "rodwave": "Rod Wave",
+    "nba": "NBA YoungBoy",
+    "youngboy": "NBA YoungBoy",
+    "lilbaby": "Lil Baby",
+    "detroit": "Detroit",
+    "emotional": "Emotional"
+  },
+  "genres": {
+    "detroit": {
+      "label": "Detroit",
+      "bpm": [
+        96,
+        105
+      ],
+      "vibes": [
+        "Cold",
+        "Hard",
+        "Smooth",
+        "Dark",
+        "Hood",
+        "Melodic"
+      ],
+      "default_artists": [
+        "babyfaceray",
+        "veeze"
+      ],
+      "lane_playlist": "Detroit Type Beats"
+    },
+    "emotional": {
+      "label": "Emotional Trap",
+      "bpm": [
+        140,
+        160
+      ],
+      "vibes": [
+        "Emotional",
+        "Sad",
+        "Pain",
+        "Melodic",
+        "Dark",
+        "Hood"
+      ],
+      "default_artists": [
+        "xaviersobased"
+      ],
+      "lane_playlist": "Emotional / Hoodtrap Type Beats"
+    }
+  },
+  "active_genres": [
+    "detroit",
+    "emotional"
+  ],
+  "styleguide": {
+    "tags_min": 5,
+    "tags_max": 12,
+    "hashtags_max": 3,
+    "title_type_beat_max": 2,
+    "first_chars_artist_name": 50
+  },
+  "test_phase": {
+    "start": "",
+    "weeks": 8,
+    "lanes": [
+      "detroit",
+      "emotional"
+    ],
+    "min_uploads_per_lane": 6,
+    "sale_weight_clicks": 100,
+    "note": "Startdatum eintragen, wenn die 8 Wochen beginnen. Regel: hoechster Median aus Impressionen x CTR (erste 28 Tage) + 100 je Verkauf."
+  }
+}

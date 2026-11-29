@@ -1,0 +1,1 @@
+Drum-Sets als Ordner, z. B. TRAP1_140bpm_808F/hook_kick.wav
