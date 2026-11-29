@@ -2,13 +2,13 @@
 
   python tools/thumbgen.py BEATNAME            -> 3 Varianten für den Beat (cover_A/B/C.jpg im Beat-Ordner), du wählst eine
   python tools/thumbgen.py BEATNAME --prompt "rainy detroit street at night, neon red, no people"
-  python tools/thumbgen.py pool 10 detroit     -> 10 Bilder auf Vorrat in covers/pool/ (für eine Lane)
+  python tools/thumbgen.py pool 10 detroit     -> 10 Bilder auf Vorrat in covers/pool/detroit/
 
 Einrichten (einmal, gratis): cloudflare.com -> Konto -> „Workers AI“ -> API-Token mit Recht „Workers AI“ erstellen.
 Dann secrets/cloudflare.json anlegen:  {"account_id": "…", "api_token": "…"}   (wird nie ausgegeben)
 
 Regeln (Styleguide + YouTube): KEINE Menschen/Gesichter, keine echten Artists, keine Logos/Marken, keine Waffen/Gewalt.
-Ein Hauptmotiv, Neon-Akzent, dunkel-kontrastreich. Volle KI-Hintergründe brauchen laut YouTube kein „KI“-Label
+Ein Hauptmotiv (Geld, Auto, Becher, Rose, Person von hinten), Handy-/Blitz-Look bzw. Schwarz-Weiß mit Korn. Volle KI-Hintergründe brauchen laut YouTube kein „KI“-Label
 (Label nur für realistische Darstellungen echter Personen/Ereignisse).
 Variante wählen: cover_A.jpg -> in cover.jpg umbenennen (oder: python tools/thumbgen.py pick BEATNAME A), dann render.py --force.
 """
@@ -23,21 +23,22 @@ import bf
 
 MODEL_KLEIN = "@cf/black-forest-labs/flux-2-klein-4b"   # kann 1280×720 direkt
 MODEL_SCHNELL = "@cf/black-forest-labs/flux-1-schnell"  # Fallback (quadratisch -> wird zugeschnitten)
-SAFE = ("no people, no faces, no person, no text, no letters, no logos, no brand names, no weapons, cinematic, "
-        "high contrast, single clear focal subject, 16:9 composition, empty lower right corner")
+SAFE = ("no visible faces, no identifiable people, no celebrities, no text, no letters, no logos, no brand names, "
+        "no license plates, no weapons, single clear subject in the center, square composition")
+# Motive aus der Thumbnail-Recherche (docs/THUMBNAILS.md): Flex-Props / Symbole, Handy-Look bzw. S/W mit Korn, keine Gesichter
 SCENES = {
-    "detroit": ["rainy Detroit street at night with wet asphalt reflecting {accent} neon signs",
-                "old muscle car under a single streetlight in an empty parking lot, {accent} glow, light fog",
-                "abandoned Detroit building at dusk, {accent} sky, cinematic wide shot",
-                "winter night in an industrial city, snow falling, {accent} neon reflection on a window",
-                "close-up of a chrome car rim in the rain with {accent} reflections",
-                "city skyline at night seen from a highway overpass, {accent} light trails"],
-    "emotional": ["lonely bedroom at night lit only by a {accent} phone screen glow, grainy film look",
-                  "rain on a car window at night, blurred {accent} city lights, melancholic",
-                  "empty swing on a playground at night under a {accent} streetlight, fog",
-                  "broken heart-shaped {accent} neon sign flickering on a dark brick wall",
-                  "endless dark hallway with a single {accent} light at the end, lo-fi grain",
-                  "moon over a quiet suburb, {accent} haze, dreamy, slightly blurred"],
+    "detroit": ["a stack of cash in a white styrofoam takeout tray on a car seat, candid phone photo with on-camera flash at night",
+                "an iced-out watch on a wrist resting on a steering wheel, dashboard {accent} glow, phone flash photo",
+                "a dark SUV parked at an empty gas station at night, harsh flash, slightly crushed blacks",
+                "a person in a black hoodie seen from behind in front of a closed roll-up shop shutter at night, flash photo",
+                "fanned out cash on black marble, flash photo, amateur Instagram look",
+                "a styrofoam cup in a car cupholder at night, {accent} dashboard lights, grainy phone photo"],
+    "emotional": ["a red cup in a dark car interior, only dashboard light, black and white film photo with heavy grain except the red cup",
+                  "a single wilted red rose on a wet window sill at night, rain, low-key, grainy",
+                  "a person sitting on a bed with hands covering the face, face hidden, black and white, heavy film grain",
+                  "an empty back seat of a car at night, rain on the window, {accent} city lights blurred, melancholic",
+                  "a hand holding cash in front of a face so the face is completely hidden, black and white, grain",
+                  "a hospital corridor at night with one flickering light, low-key, grainy film"],
 }
 ACCENTS = ["neon red", "icy blue", "acid green", "deep purple", "hot pink", "amber orange"]
 
@@ -50,10 +51,10 @@ def creds():
     return c["account_id"], c["api_token"]
 
 
-def generate(prompt, out, w=1280, h=720):
+def generate(prompt, out, w=1024, h=1024):   # quadratisch: Thumbnail-Studio setzt es mittig auf Schwarz
     acc, tok = creds()
     full = f"{prompt}. {SAFE}"
-    try:  # flux-2-klein: multipart, 1280x720 nativ
+    try:  # flux-2-klein: multipart, beliebige Größe
         boundary = "----bf" + str(random.randint(10 ** 8, 10 ** 9))
         body = "".join(f'--{boundary}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'
                        for k, v in (("prompt", full), ("width", w), ("height", h))) + f"--{boundary}--\r\n"
@@ -89,7 +90,7 @@ def main():
         sys.exit(__doc__)
     if sys.argv[1] == "pool":
         n, lane = int(sys.argv[2]), sys.argv[3] if len(sys.argv) > 3 else "detroit"
-        pool = bf.ROOT / "covers" / "pool"
+        pool = bf.ROOT / "covers" / "pool" / lane
         pool.mkdir(parents=True, exist_ok=True)
         for i, p in enumerate(prompts(lane, n=min(n, 6)) * (n // 6 + 1)):
             if i >= n:
