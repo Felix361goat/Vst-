@@ -128,6 +128,10 @@ def reminders():
         if sh and 0 <= age <= 7 and f"rel:{sh}" not in done:
             out.append({"id": f"rel:{sh}", "text": f"Short von „{v['title']}“: „Ähnliches Video“ auf das Hauptvideo setzen (Short → Haupt-Video-Klicks)",
                         "link": f"https://studio.youtube.com/video/{sh}/edit"})
+        tt = (meta.get("video") or {}).get("thumb_test")
+        if tt and not tt.get("result") and 10 <= age <= 30 and f"abres:{v['video_id']}" not in done:
+            out.append({"id": f"abres:{v['video_id']}", "text": f"Thumbnail-Test bei „{v['title']}“ (Variable: {tt['variable']}) – Gewinner im Tab „Thumbnails“ eintragen",
+                        "link": f"https://studio.youtube.com/video/{v['video_id']}/analytics/tab-overview/period-default"})
         if 7 <= age <= 10 and v.get("ctr") is not None and v["ctr"] < 0.03 and f"ctr:{v['video_id']}" not in done:
             out.append({"id": f"ctr:{v['video_id']}", "text": f"CTR nur {v['ctr'] * 100:.1f} % bei „{v['title']}“ – Thumbnail/Titel tauschen?",
                         "link": f"https://studio.youtube.com/video/{v['video_id']}/edit"})
@@ -280,3 +284,89 @@ def close_inquiry(iid: int):
 def links():
     cfg = json.loads((bf_root() / "config.json").read_text(encoding="utf-8"))
     return {"links": cfg.get("links", {}), "producer": cfg.get("producer_name")}
+
+
+# ------------------------------------------------------------------ Thumbnail-Studio
+THUMB_FILES = {"thumbnail_A.jpg", "thumbnail_B.jpg", "thumbnail_C.jpg", "thumbnail_vergleich.jpg", "thumbnail.jpg"}
+
+
+def _beat_dir(name: str) -> Path:
+    """Nur echte Ordner aus 01_beats (kein Pfad von außen)."""
+    base = bf_root() / "01_beats"
+    for d in base.iterdir() if base.exists() else []:
+        if d.is_dir() and d.name == name:
+            return d
+    raise HTTPException(404, "Beat nicht gefunden")
+
+
+@router.get("/thumbs")
+def thumbs():
+    _, store, _ = tools()
+    base = bf_root() / "01_beats"
+    beats = []
+    for d in sorted(base.glob("*"), reverse=True) if base.exists() else []:
+        mp = d / "meta.json"
+        if not (d.is_dir() and mp.exists()):
+            continue
+        m = json.loads(mp.read_text(encoding="utf-8"))
+        tt = (m.get("video") or {}).get("thumb_test")
+        beats.append({"dir": d.name, "name": m.get("name"), "lane": m.get("genre"), "status": m.get("status"),
+                      "video_id": (m.get("youtube") or {}).get("main"), "cover": (m.get("video") or {}).get("cover_used"),
+                      "test": tt, "has_thumbs": (d / "thumbnail_A.jpg").exists()})
+    return {"beats": beats[:40], "defaults": store.kv_get("thumb_defaults", {}) or {},
+            "history": (store.kv_get("thumb_results", []) or [])[-30:]}
+
+
+@router.get("/thumbs/img/{name}/{fname}")
+def thumb_img(name: str, fname: str):
+    from fastapi.responses import FileResponse
+    if fname not in THUMB_FILES:
+        raise HTTPException(400, "Datei nicht erlaubt")
+    p = _beat_dir(name) / fname
+    if not p.exists():
+        raise HTTPException(404, "Bild fehlt")
+    return FileResponse(p, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
+
+
+class ThumbResult(BaseModel):
+    dir: str
+    winner: str
+
+
+def _run_studio(*args):
+    import subprocess
+    root = bf_root()
+    r = subprocess.run([sys.executable, str(root / "tools" / "thumbstudio.py"), *args], cwd=str(root),
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
+    out = (r.stdout + r.stderr).strip()
+    if r.returncode:
+        raise HTTPException(400, out[-400:] or "Thumbnail-Studio Fehler")
+    return out
+
+
+@router.post("/thumbs/result")
+def thumb_result(b: ThumbResult):
+    w = b.winner.upper()
+    if w not in ("A", "B", "C", "GLEICH"):
+        raise HTTPException(400, "Gewinner = A, B, C oder gleich")
+    d = _beat_dir(b.dir)
+    return {"ok": True, "message": _run_studio("result", d.name, w)}
+
+
+class ThumbRegen(BaseModel):
+    dir: str
+
+
+@router.post("/thumbs/regen")
+def thumb_regen(b: ThumbRegen):
+    d = _beat_dir(b.dir)
+    meta = json.loads((d / "meta.json").read_text(encoding="utf-8"))
+    if (meta.get("youtube") or {}).get("main"):
+        raise HTTPException(400, "Schon hochgeladen – Thumbnails nicht mehr neu erzeugen (Test läuft ggf. schon).")
+    return {"ok": True, "message": _run_studio(d.name, "--show")}
+
+
+@router.get("/thumbs/prompt/{name}")
+def thumb_prompt(name: str):
+    d = _beat_dir(name)
+    return {"prompt": _run_studio("prompt", d.name).split("\n\n")[0]}

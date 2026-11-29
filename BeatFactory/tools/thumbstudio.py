@@ -202,18 +202,25 @@ def variants(lane, word, artist_word, seed):
     rnd = random.Random(seed)
     k = f"thumb_round_{lane}"
     rnd_i = store.kv_get(k, 0) or 0
-    var = TEST_ORDER[rnd_i % len(TEST_ORDER)]
-    store.kv_set(k, rnd_i + 1)
     lc = LANES.get(lane, LANES["detroit"])
     A = base_spec(lane, word, learned)
+    # nur Variablen testen, die im Standard überhaupt sichtbar sind (Square ohne Rahmen -> Akzent egal; ohne Text -> Schrift egal)
+    useful = [v for v in TEST_ORDER if not (v == "accent" and A["layout"] == "square")
+              and not (v == "font" and not A.get("text"))
+              and not (v == "text" and not word and not artist_word and A["text_mode"] == "none")]
+    var = useful[rnd_i % len(useful)]
+    store.kv_set(k, rnd_i + 1)
     B, C = dict(A), dict(A)
     if var == "text":
         opts = [("none", None), ("word", word), ("artist", artist_word)]
         opts = [o for o in opts if o[0] != A["text_mode"] and (o[0] == "none" or o[1])]
-        if len(opts) < 2:      # kein thumb_text/Artist da -> nächste Variable testen
-            return variants(lane, word, artist_word, seed)
+        dup = len(opts) < 2
+        if dup:      # nur eine Alternative -> C = dieselbe Textwahl in der 2. Lane-Schrift
+            opts = opts + [opts[0]]
         (B["text_mode"], B["text"]), (C["text_mode"], C["text"]) = opts[:2]
-        lab = lambda x: "ohne Text" if not x["text"] else f"Text „{x['text']}“"
+        if dup:
+            C["font"] = lc["alt_font"]
+        lab = lambda x: ("ohne Text" if not x["text"] else f"Text „{x['text']}“") + (f" ({x['font'].split('-')[0]})" if x["text"] else "")
         labels = (lab(A), lab(B), lab(C))
     elif var == "look":
         others = [l for l in lc["looks"] if l != A["look"]]

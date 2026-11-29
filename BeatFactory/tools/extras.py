@@ -29,6 +29,9 @@ LICENSES = {
 
 
 def find_beat(name):
+    exact = bf.ROOT / "01_beats" / name
+    if exact.is_dir() and (exact / "meta.json").exists():
+        return exact, bf.read_json(exact / "meta.json")
     hits = [d for d in sorted((bf.ROOT / "01_beats").glob("*")) if d.is_dir() and name.lower().replace(" ", "") in d.name.lower()]
     if not hits:
         sys.exit(f"Kein Beat gefunden, der „{name}“ enthält.")

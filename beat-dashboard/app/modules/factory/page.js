@@ -16,9 +16,9 @@ export default {
         <span class="spacer"></span><button class="btn" id="sync">Mit YouTube synchronisieren</button></div>
       <div class="tabs" id="tabs">
         <button data-t="home">Übersicht</button><button data-t="pipe">Pipeline & Kalender</button><button data-t="perf">Performance</button>
-        <button data-t="test">Testphase</button><button data-t="sales">Verkäufe & Leads</button><button data-t="material">Material</button>
+        <button data-t="test">Testphase</button><button data-t="sales">Verkäufe & Leads</button><button data-t="thumbs">Thumbnails</button><button data-t="material">Material</button>
       </div><div id="tab"></div>`;
-    const tabs = { home: tabHome, pipe: tabPipe, perf: tabPerf, test: tabTest, sales: tabSales, material: tabMaterial };
+    const tabs = { home: tabHome, pipe: tabPipe, perf: tabPerf, test: tabTest, sales: tabSales, thumbs: tabThumbs, material: tabMaterial };
     const show = t => { el.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.t === t)); store('factory.tab', t); tabs[t](el.querySelector('#tab')).catch(e => { el.querySelector('#tab').innerHTML = html`<div class="card error">${e.message}</div>`; }); };
     el.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => show(b.dataset.t)));
     el.querySelector('#sync').addEventListener('click', async () => {
@@ -171,4 +171,49 @@ async function tabMaterial(el) {
     <div class="card"><h3>Studio-Daten importieren (Impressionen & CTR)</h3><p class="small muted">Nur nötig, solange die automatische Reichweiten-Auswertung noch keine Daten hat: YouTube Studio → Analytics → Erweiterter Modus → Messwerte „Impressionen“ + „Klickrate der Impressionen“ → Export (ZIP oder CSV).</p>
       <label class="btn" style="cursor:pointer">Studio-Export hochladen<input type="file" id="r-csv" accept=".csv,.zip" hidden></label></div>`;
   el.querySelector('#r-csv').addEventListener('change', async e => { const fd = new FormData(); fd.append('file', e.target.files[0]); try { const r = await api('/api/factory/import/reach', { method: 'POST', form: fd }); toast(r.message, 'ok', 5000); } catch (er) { toast(er.message, 'err', 8000); } });
+}
+
+// ------------------------------------------------------------------ Thumbnails (A/B/C + Testen & vergleichen)
+const VAR = { look: 'Look', layout: 'Layout', text: 'Text', accent: 'Akzentfarbe', font: 'Schrift' };
+async function tabThumbs(el) {
+  const t = await api('/api/factory/thumbs');
+  const img = (b, f) => `/api/factory/thumbs/img/${encodeURIComponent(b.dir)}/${f}?v=${encodeURIComponent((b.test && b.test.created) || '')}${Date.now() % 100000}`;
+  const defs = Object.entries(t.defaults || {});
+  const card = b => {
+    const tt = b.test;
+    if (!b.has_thumbs) return html`<div class="card"><h3>${b.name || b.dir}</h3><p class="small muted">Noch keine Thumbnails – entstehen beim Rendern (oder hier erzeugen).</p>
+      <div class="row"><button class="btn sm" data-regen="${b.dir}">Thumbnails erzeugen</button><button class="btn sm ghost" data-prompt="${b.dir}">ChatGPT-Prompt</button></div></div>`;
+    return html`<div class="card"><div class="row"><h3 style="margin:0">${b.name || b.dir}</h3><span class="badge gray">${lane(b.lane)}</span>
+        ${raw(tt ? html`<span class="badge indigo">Test: ${VAR[tt.variable] || tt.variable}</span>` : '')}
+        ${raw(tt && tt.result ? html`<span class="badge green">Gewinner: ${tt.result}</span>` : '')}<span class="spacer"></span>
+        <span class="small muted">${b.cover ? 'Bild: ' + b.cover : ''}</span></div>
+      <div class="grid3" style="margin-top:10px">${(tt ? tt.variants : [{ file: 'thumbnail_A.jpg', label: 'A' }]).map((v, i) => raw(html`
+        <div><img src="${img(b, v.file)}" alt="" loading="lazy" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:#000">
+          <div class="small" style="margin-top:4px"><b>${'ABC'[i]}</b>${i === 0 ? ' (wird hochgeladen)' : ''} · ${v.label}</div>
+          <div class="small muted">Handy-Kontrast ${v.legibility ?? '–'}</div></div>`))}</div>
+      <div class="row" style="margin-top:10px">
+        ${raw(b.video_id && tt && !tt.result ? html`<span class="small">Ergebnis aus YouTube „Testen & vergleichen“:</span>
+          ${['A', 'B', 'C'].map(w => raw(html`<button class="btn sm" data-win="${w}" data-dir="${b.dir}">${w} gewinnt</button>`))}
+          <button class="btn sm ghost" data-win="gleich" data-dir="${b.dir}">kein klarer Sieger</button>` : '')}
+        ${raw(!b.video_id ? html`<button class="btn sm ghost" data-regen="${b.dir}">Neu erzeugen</button><button class="btn sm ghost" data-prompt="${b.dir}">ChatGPT-Prompt</button>` : '')}
+        ${raw(b.video_id ? html`<a class="btn sm ghost" target="_blank" rel="noopener" href="https://studio.youtube.com/video/${b.video_id}/edit">Im Studio öffnen</a>` : '')}
+      </div></div>`;
+  };
+  el.innerHTML = html`
+    <div class="card reco"><b>So geht's:</b> A wird hochgeladen. Im YouTube Studio beim Video „Testen & vergleichen“ → B und C (liegen im Beat-Ordner) dazu.
+      Nach dem Test hier den Gewinner anklicken. Gewinnt dieselbe Variante 2× pro Lane, wird sie dein neuer Standard.
+      <div class="small muted" style="margin-top:6px">Standard laut Recherche: Foto mittig auf Schwarz, kein Text. Details: BeatFactory/docs/THUMBNAILS.md</div></div>
+    ${raw(defs.length ? html`<div class="card"><h3>Gelernter Standard</h3>${defs.map(([l, d]) => raw(html`<div class="small"><b>${lane(l)}:</b> ${Object.entries(d).map(([k, v]) => `${VAR[k] || k} = ${v}`).join(' · ')}</div>`))}</div>` : '')}
+    ${t.beats.length ? raw(t.beats.map(card).join('')) : raw('<div class="card"><p class="small muted">Noch keine Beats.</p></div>')}
+    ${raw(t.history.length ? html`<div class="card"><h3>Testergebnisse</h3><table class="tbl"><tbody>${t.history.slice().reverse().map(h => raw(html`<tr><td class="small">${h.beat}</td><td>${lane(h.lane)}</td><td>${VAR[h.variable] || h.variable}</td><td><b>${h.value}</b></td></tr>`))}</tbody></table></div>` : '')}`;
+  el.querySelectorAll('[data-win]').forEach(b => b.addEventListener('click', async () => {
+    try { const r = await api('/api/factory/thumbs/result', { method: 'POST', body: { dir: b.dataset.dir, winner: b.dataset.win } }); toast(r.message, 'ok', 6000); tabThumbs(el); } catch (e) { toast(e.message, 'err', 8000); }
+  }));
+  el.querySelectorAll('[data-regen]').forEach(b => b.addEventListener('click', async () => {
+    b.disabled = true; b.textContent = 'Erzeuge …';
+    try { const r = await api('/api/factory/thumbs/regen', { method: 'POST', body: { dir: b.dataset.regen } }); toast(r.message.split('\n')[0], 'ok', 5000); tabThumbs(el); } catch (e) { toast(e.message, 'err', 8000); b.disabled = false; }
+  }));
+  el.querySelectorAll('[data-prompt]').forEach(b => b.addEventListener('click', async () => {
+    try { const r = await api('/api/factory/thumbs/prompt/' + encodeURIComponent(b.dataset.prompt)); await navigator.clipboard.writeText(r.prompt).catch(() => {}); toast('Prompt kopiert – in ChatGPT einfügen, Bild als cover.jpg in den Beat-Ordner, dann „Neu erzeugen“.', 'ok', 9000); } catch (e) { toast(e.message, 'err'); }
+  }));
 }
