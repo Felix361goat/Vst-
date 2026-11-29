@@ -23,6 +23,7 @@ DEFAULTS = {
     "ANTHROPIC_MODEL": "claude-sonnet-5-5",
     "REGION_CODE": "US",
     "PORT": "8765",
+    "BEATFACTORY_DIR": "",
 }
 
 SECRET_KEYS = {"YOUTUBE_API_KEY", "LASTFM_API_KEY", "ANTHROPIC_API_KEY"}

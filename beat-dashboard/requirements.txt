@@ -7,3 +7,4 @@ numpy>=1.26
 scipy>=1.11
 soundfile>=0.12
 segno>=1.6
+tzdata

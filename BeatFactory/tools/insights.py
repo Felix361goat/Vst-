@@ -24,6 +24,12 @@ import store
 AUDIO_EXT = {".wav", ".mp3", ".flac", ".aif", ".aiff"}
 
 
+def display(name, cfg=None):
+    cfg = cfg or bf.load_config()
+    names = {k.lower(): v for k, v in cfg.get("display_names", {}).items()}
+    return names.get((name or "").lower(), (name or "").replace("-", " ").title())
+
+
 def med(xs):
     xs = [x for x in xs if x is not None]
     return round(statistics.median(xs), 4) if xs else None
@@ -99,6 +105,7 @@ def videos(include_shorts=False):
             k = r["beat_dir"] or r["video_id"] or (r["beat"] or "").upper()
             sales[k][0] += 1
             sales[k][1] += r["amount"] or 0
+    cfg = bf.load_config()
     out = []
     for v in vids:
         if v.get("is_short") and not include_shorts:
@@ -130,7 +137,7 @@ def videos(include_shorts=False):
         top_src = traffic.get(v["video_id"], [{}])[0].get("source") if traffic.get(v["video_id"]) else None
         out.append({
             "video_id": v["video_id"], "title": v.get("title"), "published": pub, "age_days": round(age, 1) if age else None,
-            "is_short": bool(v.get("is_short")), "lane": v.get("lane"), "artists": json.loads(v["artists"]) if v.get("artists") else [],
+            "is_short": bool(v.get("is_short")), "lane": v.get("lane"), "artists": [display(a, cfg) for a in json.loads(v["artists"])] if v.get("artists") else [],
             "bpm": v.get("bpm"), "key": v.get("musical_key"), "drumset": v.get("drumset"), "vibe": v.get("vibe"),
             "thumb_text": v.get("thumb_text"), "cover": v.get("cover"), "slot": v.get("upload_slot"),
             "hour": v.get("upload_hour_local"), "weekday": v.get("upload_weekday"), "hook_start_sec": v.get("hook_start_sec"),
