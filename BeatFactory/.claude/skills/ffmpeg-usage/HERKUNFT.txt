@@ -1,0 +1,1 @@
+Quelle: https://github.com/ychoi-kr/claude-ffmpeg-skill (MIT) – nur SKILL.md, Skripte bewusst nicht übernommen.

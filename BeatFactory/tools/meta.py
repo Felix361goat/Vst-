@@ -68,6 +68,23 @@ def problems(u, meta, cfg=None):
     return p
 
 
+OPENERS = ["{name} came together late at night – {vibe} keys over hard-hitting drums.",
+           "Cooked up {name} with a {vibe} melody and drums that knock.",
+           "{name} is all about that {vibe} {genre} bounce.",
+           "This one's called {name}: {vibe} chords, heavy 808s, plenty of space for your verse.",
+           "Made {name} for artists who want something {vibe} but still hard.",
+           "{name} – a {vibe} {genre} cut built around one simple loop.",
+           "Started {name} with a {vibe} sample-free melody and let the drums carry it.",
+           "{name} sits right in the {vibe} {genre} pocket.",
+           "Late-night session result: {name}, {vibe} and stripped back.",
+           "{name} brings that {vibe} energy – easy to write to, hard to skip."]
+CLOSERS = ["Drop a comment if you write to it.", "Tag me if you use it – I check every upload.",
+           "Hook comes in fast, so you can get straight to it.", "Plenty of room for melodies and adlibs.",
+           "Perfect for storytelling verses.", "Let me know which artist should hop on this.",
+           "More {genre} beats every week.", "Built for a 3-minute song – intro, hook, verse, bridge.",
+           "Use it for your next freestyle or a real song.", "Turn it up – the 808 hits different."]
+
+
 def title_year():
     """Type-Beat-Titel tragen ab November schon das nächste Jahr (Suchende tippen „… type beat 2027“)."""
     import datetime
@@ -91,7 +108,8 @@ def auto(meta, cfg):
         f"💰 Purchase / Lease: {L['beatstore']}",
         f"📩 Exclusives & Custom Beats: {L['email']}",
         "",
-        f'"{meta["name"]}" – {vibe.lower()} {genre} beat inspired by {a_title}.',
+        random.choice(OPENERS).format(name=f'"{meta["name"]}"', vibe=vibe.lower(), genre=genre) + " "
+        + random.choice(CLOSERS).format(genre=genre),
         f"🎹 BPM: {meta['bpm']:g} | Key: {meta['key']}",
         f"prod. {cfg['producer_name']}",
         "",

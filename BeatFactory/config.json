@@ -5,7 +5,8 @@
     "email": "deine@mail.com",
     "instagram": "https://instagram.com/DEINNAME",
     "free_beat_signup": "",
-    "mailerlite_form": ""
+    "mailerlite_form": "",
+    "youtube_channel": ""
   },
   "mix": {
     "target_lufs": -9.0,
@@ -283,5 +284,43 @@
     "min_uploads_per_lane": 6,
     "sale_weight_clicks": 100,
     "note": "Startdatum eintragen, wenn die 8 Wochen beginnen. Regel: hoechster Median aus Impressionen x CTR (erste 28 Tage) + 100 je Verkauf."
+  },
+  "trend_scout": {
+    "watchlist": [
+      "Babyface Ray",
+      "Veeze",
+      "BabyTron",
+      "Tee Grizzley",
+      "42 Dugg",
+      "Icewear Vezzo",
+      "Rio Da Yung OG",
+      "Sada Baby",
+      "xaviersobased",
+      "Nettspend",
+      "OsamaSon",
+      "Rod Wave"
+    ],
+    "days": 14,
+    "per_artist": 25,
+    "max_searches_per_day": 20,
+    "note": "search.list hat ein eigenes Limit von ~100 Aufrufen/Tag. 1 Suche pro Artist."
+  },
+  "notify": {
+    "ntfy_topic": "",
+    "note": "App ntfy installieren, langes zufälliges Thema abonnieren und hier eintragen (gratis)."
+  },
+  "licenses": {
+    "mp3": {
+      "price": 29.99
+    },
+    "wav": {
+      "price": 49.99
+    },
+    "trackout": {
+      "price": 99.99
+    },
+    "unlimited": {
+      "price": 199.99
+    }
   }
 }

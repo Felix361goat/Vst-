@@ -1,64 +1,52 @@
 # BeatFactory – Anweisungen für Claude
 
-Das hier ist die Beat-Pipeline eines UK-Rap/Afroswing/Hoodtrap-Producers (YouTube Type-Beat-Channel).
-Er macht nur Melodien. Du erledigst den Rest. Antworte ihm auf Deutsch, kurz und locker.
+Beat-Pipeline + Kanal-Analyse eines 19-jährigen Producers aus Wien/NÖ (YouTube-Type-Beat-Channel, FL Studio, Windows).
+Richtung: **Detroit** (ca. 96–105 BPM; Babyface Ray, Veeze, BabyTron, Tee Grizzley, 42 Dugg …) und
+**emotional Trap/Hoodtrap** (ca. 140–160 BPM; z. B. xaviersobased). Die Artist-Wahl ist NICHT fix – sie folgt den Daten (Trend-Scout + eigene Analytics).
+Er macht nur Melodien, du erledigst den Rest. Antworte auf Deutsch, kurz und locker.
 
-## Wenn er sagt „neue Beats“, „mach die Beats fertig“ o. ä.
-
-1. `python tools/arrange.py` ausführen. Melodien aus `00_inbox/` + Drum-Sets aus `drums/` werden zu fertigen Beats in `01_beats/<datum>_<name>/`.
-   Warnungen (808 stark gepitcht, Länge passt nicht, kein Drum-Set) an ihn weitergeben.
-2. `python tools/meta.py list` → für JEDEN neuen Beat `upload` in dessen `meta.json` schreiben (Regeln unten).
-3. `python tools/meta.py check` → alles mit FIX korrigieren, bis alles OK ist.
-4. `python tools/render.py` → Thumbnail, YouTube-Video (16:9 mit Visualizer) und Short (9:16).
-   Danach 1–2 Thumbnails/Frames ansehen und prüfen, dass nichts kaputt aussieht.
-5. `python tools/schedule.py` → Termine verteilen.
-6. `python tools/upload.py` (Trockenlauf) → ihm den Plan als kurze Liste zeigen.
-   **Erst wenn er „ja/passt/go“ sagt:** `python tools/upload.py --go`. Nie ohne sein OK hochladen.
-7. Zum Schluss: pro Beat die Short-Caption für TikTok/Insta ausgeben (zum Kopieren in Buffer).
+## Wichtigste Befehle (Skills)
+| Er sagt … | Skill / Agent |
+|---|---|
+| „neue Beats“, „mach die Beats fertig“ | Skill **neue-beats** (arrange → seo-texter → shorts → render → schedule → **pruefer** → Plan zeigen → erst nach OK hochladen) |
+| „Was soll ich als Nächstes machen?“ | Skill **next-beat-brief** → Agent **stratege** → immer 3 Briefs |
+| „Wie liefen die letzten Videos?“ | Skill **yt-analytics** / Agent **analytics** |
+| „Welche Artists laufen gerade?“ | Agent **trend-scout** |
+| „Captions für Buffer“ | Skill **shorts-captions** / Agent **shorts** |
+| geplante Aufgaben (täglich/Mi/So) | Skill **wochenroutine** |
+Wenn in seinem Account der Skill **type-beat-packaging** verfügbar ist, darf der seo-texter ihn zusätzlich nutzen – die Styleguide-Regeln unten haben Vorrang.
 
 ## Format von `upload` in meta.json
-
 ```json
 "upload": {
-  "title": "[FREE] J Hus x Nemzzz Type Beat - \"LOCKED IN\" | Bouncy Afroswing Type Beat 2026",
+  "title": "[FREE] Babyface Ray x Veeze Type Beat - \"LOCKED IN\" | Cold Detroit Type Beat 2027",
   "description": "…",
-  "tags": ["j hus type beat", "…"],
+  "tags": ["babyface ray type beat", "…"],
+  "vibe": "Cold",
   "thumb_text": "LOCKED",
-  "short_title": "J Hus Type Beat - \"LOCKED IN\" #shorts",
+  "short_title": "Babyface Ray Type Beat - \"LOCKED IN\" #shorts",
   "short_caption": "…",
+  "short_captions": {"youtube": "…", "tiktok": "…", "instagram": "…"},
+  "short_start_sec": 9.6,
   "source": "claude"
 }
 ```
 
-## Titel-Regeln (sein Styleguide)
-- Format: `[FREE] Artist Type Beat - "NAME" | Vibe Genre Type Beat 2026`. Abwechselnd die zweite Variante: `[FREE] Artist Type Beat - "NAME" (104 BPM / C Min) | Afroswing`.
-- Artist und Beat-Name in den ersten ~50 Zeichen. Beat-Name IMMER IN GROSSBUCHSTABEN und in Anführungszeichen.
-- `[FREE]` nur, solange er „free for non-profit“ anbietet (Standard: ja).
-- Max. 2 Artists („A x B“), am besten einen großen und einen aufstrebenden aus der Lane. Wenn `artists` leer ist, passende Artists zu Genre und Vibe wählen (UK-Fokus: J Hus, Nemzzz, Dave; dazu aufstrebende UK/Afroswing-Namen).
-- Vibe-Wörter: Dark, Hard, Bouncy, Melodic, Smooth, Cold, Summer, Vibey. Pro Beat variieren.
-- VERBOTEN: „ft.“, „feat.“, „official“, „leak“ – nichts, was nach einem echten Song des Artists aussieht. Nicht mehr als 2× „Type Beat“.
-- Wenn kein Name vergeben wurde, einen kurzen, starken Beat-Namen erfinden (1–2 Wörter).
+## Styleguide (wird von tools/meta.py und tools/pruefer.py geprüft)
+- **Titel:** `[FREE] Artist Type Beat - "NAME" | Vibe Genre Type Beat <JAHR>`, abwechselnd `[FREE] Artist Type Beat - "NAME" (100 BPM / C Min) | Genre`.
+  Ab November das NÄCHSTE Jahr. Artist + Name in den ersten 50 Zeichen. NAME IN GROSSBUCHSTABEN in Anführungszeichen. Max. 2 Artists („A x B“), max. 2× „Type Beat“.
+  VERBOTEN: „ft.“, „feat.“, „official“, „leak“ – nichts, was nach einem echten Song aussieht. `[FREE]` nur solange free for non-profit (Standard ja).
+- **Vibe-Wörter** pro Lane in config.json (`genres.<lane>.vibes`); bevorzugt die, die laut `insights.py groups vibe` bei ihm klicken – aber variieren.
+- **Beschreibung:** Zeile 1 Kauf-Link, Zeile 2 Mail für Exclusives, dann 1–2 EIGENE Sätze (jedes Mal neu – der Prüfer blockt ≥ 60 % Ähnlichkeit), BPM/Key, `prod.`, Free-Bedingungen, Free-Beat-Link (MailerLite, `links.free_beat_signup`), max. 3 Hashtags, keine Keyword-Listen.
+- **Tags:** 5–12.
+- **Thumbnail:** 16:9, 1280×720, ein Hauptmotiv, Neon-Akzent, kein flaches Schwarz-Weiß, max. 1 Wort Text, nicht unten rechts.
+  Personen nur aus echten, eigenen oder lizenzierten Fotos – KEINE KI-Gesichter echter Personen, KEINE Pressefotos/Albumcover. KI-Hintergründe ohne Gesichter sind ok.
+- **Samples:** Detroit lebt von Samples – ungeklärte Samples blockiert der Prüfer (Content ID). Melodien mit Sample: `_sample` im Dateinamen.
 
-## Beschreibung (jede soll anders klingen – YouTube bestraft gleiche Vorlagen)
-- Zeile 1: `💰 Purchase / Lease: <links.beatstore>` · Zeile 2: `📩 Exclusives: <links.email>`
-- 1–2 eigene Sätze zum Vibe des Beats (pro Beat neu formulieren, nicht kopieren).
-- `BPM: … | Key: …` · `prod. <producer_name>`
-- Free-Bedingungen: free for non-profit, credit „(prod. …)“, für Monetarisierung Lease kaufen.
-- Links aus config.json (nur die ausgefüllten). Maximal 3 Hashtags.
-- KEINE Keyword-Listen, keine Kommaketten mit Artist-Namen (Spam-Regel).
-
-## Tags
-5–12 Stück: Artist + „type beat“, Artist + „type beat 2026“, Genre, typische Falschschreibungen (z. B. „jhus type beat“), BPM.
-
-## Thumbnail
-- `thumb_text`: 1 Wort (Vibe- oder Namenswort) oder leer. Nie den Titel wiederholen.
-- Bild: `01_beats/<beat>/cover.jpg` hat Vorrang, sonst `covers/<NAME>.jpg`, sonst der Bild-Pool `covers/pool/`.
-- Regeln: keine KI-generierten Gesichter echter Personen. Artist-Pressefotos sind ein Urheberrechts-Risiko → lieber eigene Fotos, Stimmungsbilder oder lizenzierte Bilder. KI-Hintergründe ohne Gesichter sind ok.
-
-## Short-Caption (TikTok/Reels/Shorts)
-Kurz, Hook zuerst, 3–4 Hashtags, Hinweis „full beat on YouTube / link in bio“.
-
-## Wichtig
-- Nie Dateien in `secrets/` lesen, ausgeben oder verschicken.
-- Nichts löschen. Was weg soll, kommt nach `_papierkorb/`.
-- Melodien mit falschem Dateinamen nicht raten – ihn fragen. Schema: `NAME_104bpm_Cmin_afroswing_jhus-nemzzz.wav`
+## Daten & Regeln
+- Kanal-Daten: `python tools/sync.py` → `state/beatfactory.db`. Auswertung nur über `tools/insights.py` – **keine erfundenen Zahlen**; fehlt etwas, sag es.
+- Ergebnisse von Agenten speichern: `python tools/agent_out.py <report|briefs|trends> "<Titel>" <datei> [--notify]`.
+- **Nie ohne sein OK hochladen** oder etwas Öffentliches ändern. upload.py lädt nur Beats hoch, die der Prüfer freigegeben hat.
+- `secrets/` und Tokens NIE lesen, ausgeben oder ins Dashboard holen.
+- Nichts löschen – was weg soll, nach `_papierkorb/` verschieben.
+- Melodien mit falschem Dateinamen nicht raten – fragen. Schema: `NAME_100bpm_Cmin_detroit_babyfaceray-veeze.wav`

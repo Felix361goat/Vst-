@@ -64,6 +64,9 @@ def main():
     for d in sorted((bf.ROOT / "01_beats").glob("*")):
         m = bf.read_json(d / "meta.json")
         if m and m.get("schedule") and not (m.get("youtube") or {}).get("main"):
+            if not (m.get("pruefung") or {}).get("ok"):
+                print(f"  übersprungen (Prüfer nicht OK – python tools/pruefer.py): {d.name}")
+                continue
             todo.append((d, m))
     if not todo:
         print("Nichts zum Hochladen (erst schedule.py ausführen).")

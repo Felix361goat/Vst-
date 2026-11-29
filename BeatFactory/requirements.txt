@@ -8,4 +8,4 @@ google-auth
 requests
 mcp[cli]>=2.0
 fpdf2
-opencv-python-headless
+opencv-python-headless>=4.8,<5

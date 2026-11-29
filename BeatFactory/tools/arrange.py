@@ -250,6 +250,7 @@ def arrange(mel_path, cfg, sets, usage, template_name, forced_set=None):
                   "tagged_mp3": f"{base}_TAGGED.mp3"},
         "notes": {"808_shift_semitones": semis, "tempo_ratio": round(tempo_ratio, 4), "master_gain_db": round(gain, 1),
                   "lufs": round(measure_lufs(mastered), 1)},
+        "samples": "ungeklärt" if re.search(r"(^|_)(sample|smp)(_|$)", mel_path.stem.lower()) else "keine",
         "upload": None
     }
     bf.write_json(out_dir / "meta.json", meta)

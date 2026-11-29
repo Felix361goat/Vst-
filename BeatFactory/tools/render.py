@@ -121,7 +121,8 @@ def main():
         try:
             make_thumb(cover, beat_dir / "thumbnail.jpg", thumb_text, cfg)
             render_main(cover, audio, beat_dir / f"{base}_YOUTUBE.mp4", cfg)
-            start = max(0.0, min(meta.get("hook_start_sec", 0), meta["duration_sec"] - cfg["video"]["short_seconds"]))
+            wish = (meta.get("upload") or {}).get("short_start_sec", meta.get("hook_start_sec", 0))  # Shorts-Agent darf den Ausschnitt wählen
+            start = max(0.0, min(float(wish or 0), meta["duration_sec"] - cfg["video"]["short_seconds"]))
             render_short(cover, audio, beat_dir / f"{base}_SHORT.mp4", start, cfg)
         except RuntimeError as e:
             print(f"  FEHLER: {e}")

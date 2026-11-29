@@ -88,6 +88,7 @@ def parse_melody_name(stem):
     parts = stem.split("_")
     info = {"name": None, "bpm": None, "key": None, "genre": None, "artists": [], "variant": "A"}
     rest = []
+    parts = [p for p in parts if p.lower() not in ("sample", "smp")]  # Sample-Kennzeichen, kein Teil des Namens
     for p in parts:
         pl = p.lower()
         if re.fullmatch(r"\d{2,3}(\.\d+)?bpm", pl):
