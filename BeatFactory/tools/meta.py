@@ -158,7 +158,18 @@ def auto(meta, cfg):
     if genre:
         tags += [f"{genre.lower()} type beat", genre.lower()]
     tags += [f"{meta['bpm']:g} bpm type beat", "free type beat"]
-    return {"title": title, "description": desc, "tags": list(dict.fromkeys(tags))[:12], "thumb_text": "",
+    # Titel-Test („Testen & vergleichen“): je Variante genau EINE Änderung
+    variants = []
+    alt_vibe = [v for v in (g.get("vibes") or VIBES) if v != vibe]
+    if alt_vibe:
+        variants.append(title.replace(f"| {vibe} ", f"| {random.choice(alt_vibe)} ", 1))
+    key_short = str(meta.get("key", "")).replace("min", " Min").replace("maj", " Maj").strip()
+    variants.append(f'[FREE] {a_title} Type Beat - "{meta["name"]}" ({meta["bpm"]:g} BPM / {key_short}) | {genre}'.replace("  ", " "))
+    full = {"title": title, "description": desc, "tags": list(dict.fromkeys(tags))[:12]}
+    base_p = set(problems(full, meta, cfg))
+    variants = [v for v in dict.fromkeys(variants)
+                if v != title and not (set(problems({**full, "title": v}, meta, cfg)) - base_p)][:2]
+    return {"title": title, "title_variants": variants, "description": desc, "tags": list(dict.fromkeys(tags))[:12], "thumb_text": "",
             "short_title": f'{a_title} Type Beat - "{meta["name"]}" #shorts', "pinned_comment": pinned_comment(meta, cfg),
             "vibe": vibe, "source": "auto"}
 

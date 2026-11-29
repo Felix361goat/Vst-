@@ -191,6 +191,8 @@ async function tabThumbs(el) {
         <div><img src="${img(b, v.file)}" alt="" loading="lazy" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:#000">
           <div class="small" style="margin-top:4px"><b>${'ABC'[i]}</b>${i === 0 ? ' (wird hochgeladen)' : ''} · ${v.label}</div>
           <div class="small muted">Handy-Kontrast ${v.legibility ?? '–'}</div></div>`))}</div>
+      ${raw(b.titles && b.titles.length > 1 ? html`<div style="margin-top:10px"><div class="small muted">Titel-Test (in „Testen & vergleichen“ → Titel):</div>
+        ${b.titles.map((x, i) => raw(html`<div class="row small" style="gap:8px;margin-top:4px"><b>${'ABC'[i]}</b><span style="flex:1">${x}</span><button class="btn sm ghost" data-copy="${x}">Kopieren</button></div>`))}</div>` : '')}
       <div class="row" style="margin-top:10px">
         ${raw(b.video_id && tt && !tt.result ? html`<span class="small">Ergebnis aus YouTube „Testen & vergleichen“:</span>
           ${['A', 'B', 'C'].map(w => raw(html`<button class="btn sm" data-win="${w}" data-dir="${b.dir}">${w} gewinnt</button>`))}
@@ -213,6 +215,7 @@ async function tabThumbs(el) {
     b.disabled = true; b.textContent = 'Erzeuge …';
     try { const r = await api('/api/factory/thumbs/regen', { method: 'POST', body: { dir: b.dataset.regen } }); toast(r.message.split('\n')[0], 'ok', 5000); tabThumbs(el); } catch (e) { toast(e.message, 'err', 8000); b.disabled = false; }
   }));
+  el.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(b.dataset.copy); toast('Kopiert', 'ok'); } catch { toast('Kopieren nicht möglich', 'err'); } }));
   el.querySelectorAll('[data-prompt]').forEach(b => b.addEventListener('click', async () => {
     try { const r = await api('/api/factory/thumbs/prompt/' + encodeURIComponent(b.dataset.prompt)); await navigator.clipboard.writeText(r.prompt).catch(() => {}); toast('Prompt kopiert – in ChatGPT einfügen, Bild als cover.jpg in den Beat-Ordner, dann „Neu erzeugen“.', 'ok', 9000); } catch (e) { toast(e.message, 'err'); }
   }));

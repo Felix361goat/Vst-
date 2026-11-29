@@ -312,7 +312,8 @@ def thumbs():
         tt = (m.get("video") or {}).get("thumb_test")
         beats.append({"dir": d.name, "name": m.get("name"), "lane": m.get("genre"), "status": m.get("status"),
                       "video_id": (m.get("youtube") or {}).get("main"), "cover": (m.get("video") or {}).get("cover_used"),
-                      "test": tt, "has_thumbs": (d / "thumbnail_A.jpg").exists()})
+                      "test": tt, "has_thumbs": (d / "thumbnail_A.jpg").exists(),
+                      "titles": [t for t in [(m.get("upload") or {}).get("title")] + ((m.get("upload") or {}).get("title_variants") or []) if t]})
     return {"beats": beats[:40], "defaults": store.kv_get("thumb_defaults", {}) or {},
             "history": (store.kv_get("thumb_results", []) or [])[-30:]}
 
