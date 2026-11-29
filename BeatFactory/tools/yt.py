@@ -9,6 +9,8 @@ Kein Scope, mit dem man den Kanal verwalten, Videos ändern oder löschen könnt
 Der Token liegt in secrets/token.json. Dieses Modul liest ihn nur über die Google-Bibliothek
 und gibt ihn nirgends aus.
 """
+import datetime as dt
+import json
 import sys
 
 import bf
@@ -37,11 +39,13 @@ def credentials(interactive=True):
     creds = None
     if token.exists():
         try:
+            granted = set(json.loads(token.read_text(encoding="utf-8")).get("scopes") or [])
             creds = Credentials.from_authorized_user_file(str(token), SCOPES)
         except ValueError:
-            creds = None
+            creds, granted = None, set()
         # alter Token (z. B. nur Upload-Recht) -> neu anmelden, damit Analytics funktioniert
-        if creds and not set(SCOPES).issubset(set(creds.scopes or [])):
+        # (die tatsächlich erteilten Scopes stehen in token.json; creds.scopes wäre nur die Anfrage)
+        if creds and granted and not set(SCOPES).issubset(granted):
             creds = None
     if creds and creds.expired and creds.refresh_token:
         try:
@@ -55,8 +59,8 @@ def credentials(interactive=True):
             sys.exit("secrets/client_secret.json fehlt – siehe ANLEITUNG.md, „YouTube einrichten“.")
         flow = InstalledAppFlow.from_client_secrets_file(str(client), SCOPES)
         creds = flow.run_local_server(port=0, access_type="offline", prompt="consent")
-        if token.exists():  # nichts löschen: alten Token aufheben
-            token.replace(SECRETS / "token.old.json")
+        if token.exists():  # nichts löschen: alten Token aufheben (mit Zeitstempel, nichts überschreiben)
+            token.replace(SECRETS / f"token.old.{dt.datetime.now():%Y%m%d-%H%M%S}.json")
         token.write_text(creds.to_json(), encoding="utf-8")
     _CREDS = creds
     return creds

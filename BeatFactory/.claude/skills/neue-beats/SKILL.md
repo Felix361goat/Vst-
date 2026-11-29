@@ -14,7 +14,7 @@ description: Komplette Routine, wenn der Producer „neue Beats“, „mach die 
 7. `python tools/upload.py` (Trockenlauf) → dem Producer den Plan als kurze Liste zeigen:
    Titel · Termin (Wiener Zeit) · Short-Termin · Prüfer OK.
 8. **Erst wenn er „ja/passt/go“ sagt:** `python tools/upload.py --go`. NIE ohne sein OK –
-   Ausnahme: `"auto_upload": true` in config.json → nach Prüfer-OK direkt hochladen und ihm danach den Plan schicken.
+   Ausnahme: `"auto_upload": true` in config.json → nach Prüfer-OK `python tools/upload.py --auto` und ihm danach den Plan schicken.
    Vorher immer `python tools/forecast.py predict` (Prognose festhalten, wird später mit dem echten Ergebnis verglichen).
 9. Danach: TikTok- und Insta-Caption pro Beat zum Kopieren in Buffer ausgeben + Erinnerung:
    Video zur Lane-Playlist hinzufügen (Detroit / Emotional) und Thumbnail-A/B-Test („Testen & vergleichen“) starten – das darf das Tool absichtlich nicht selbst.

@@ -57,17 +57,36 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--go", action="store_true", help="wirklich hochladen")
     ap.add_argument("--no-shorts", action="store_true")
+    ap.add_argument("--auto", action="store_true", help="nur wenn config auto_upload=true (für Claude/Automatik)")
     args = ap.parse_args()
     cfg = bf.load_config()
+    if args.auto:
+        if not cfg.get("auto_upload"):
+            sys.exit("auto_upload ist in config.json aus – nichts hochgeladen. Hochladen nur mit seinem OK (--go).")
+        args.go = True
     want_shorts = cfg["schedule"].get("upload_shorts_to_youtube", True) and not args.no_shorts
+    import pruefer
+    now = dt.datetime.now(dt.timezone.utc)
     todo = []
     for d in sorted((bf.ROOT / "01_beats").glob("*")):
         m = bf.read_json(d / "meta.json")
-        if m and m.get("schedule") and not (m.get("youtube") or {}).get("main"):
-            if not (m.get("pruefung") or {}).get("ok"):
+        if not (m and m.get("schedule")):
+            continue
+        ys = m.get("youtube") or {}
+        if ys.get("main") and (ys.get("short") or not want_shorts):
+            continue
+        pr = m.get("pruefung") or {}
+        if not ys.get("main"):
+            if not pr.get("ok"):
                 print(f"  übersprungen (Prüfer nicht OK – python tools/pruefer.py): {d.name}")
                 continue
-            todo.append((d, m))
+            if pr.get("fingerprint") != pruefer.fingerprint(d, m):
+                print(f"  übersprungen (seit der Prüfung geändert – python tools/pruefer.py nochmal): {d.name}")
+                continue
+            if dt.datetime.fromisoformat(m["schedule"]["main"]).astimezone(dt.timezone.utc) <= now:
+                print(f"  übersprungen (Termin liegt in der Vergangenheit – python tools/schedule.py reset, dann plan): {d.name}")
+                continue
+        todo.append((d, m))
     if not todo:
         print("Nichts zum Hochladen (erst schedule.py ausführen).")
         return
@@ -85,16 +104,22 @@ def main():
         yt_state = m.get("youtube") or {}
         try:
             print(f"> {u['title']}")
-            yt_state["main"] = upload_one(yt, d / m["video"]["main"], u["title"], u["description"], u["tags"],
-                                          s["main"], d / m["video"]["thumbnail"])
-            m["youtube"] = yt_state
-            bf.write_json(d / "meta.json", m)
-            if want_shorts:
+            if not yt_state.get("main"):
+                yt_state["main"] = upload_one(yt, d / m["video"]["main"], u["title"], u["description"], u["tags"],
+                                              s["main"], d / m["video"]["thumbnail"])
+                m["youtube"] = yt_state
+                bf.write_json(d / "meta.json", m)
+            else:
+                print("  Hauptvideo ist schon oben – nur der Short fehlt noch.")
+            if want_shorts and not yt_state.get("short"):
+                short_at = s["short"]
+                if dt.datetime.fromisoformat(short_at).astimezone(dt.timezone.utc) <= now:
+                    short_at = (now + dt.timedelta(hours=1)).isoformat()
                 link = f"\n\nFull beat: https://youtu.be/{yt_state['main']}"
                 stitle = (u.get("short_title") or u["title"])[:100]
                 yt_state["short"] = upload_one(yt, d / m["video"]["short"], stitle,
                                                (u.get("short_caption") or u["description"]) + link,
-                                               u["tags"], s["short"])
+                                               u["tags"], short_at)
             m["status"] = "uploaded"
             m["youtube"] = yt_state
             bf.write_json(d / "meta.json", m)

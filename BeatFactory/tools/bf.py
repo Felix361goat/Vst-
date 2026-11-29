@@ -160,3 +160,16 @@ def write_json(p, data):
     p.parent.mkdir(parents=True, exist_ok=True)
     with open(p, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
+
+
+def free_path(target):
+    """Zielpfad, der nichts überschreibt: datei.wav -> datei_2.wav -> datei_3.wav …"""
+    target = Path(target)
+    if not target.exists():
+        return target
+    i = 2
+    while True:
+        cand = target.with_name(f"{target.stem}_{i}{target.suffix}")
+        if not cand.exists():
+            return cand
+        i += 1

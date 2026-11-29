@@ -130,7 +130,7 @@ def fetch(lane, n=10, http=requests):
                 p = out / f"{fid}.jpg"
                 p.write_bytes(data)
                 if has_face(p):
-                    p.rename(p.with_suffix(".gesicht.bak"))   # nicht löschen, nur aussortieren
+                    p.rename(bf.free_path(p.with_suffix(".gesicht.bak")))   # nicht löschen, nur aussortieren
                     continue
                 meta = {k: v for k, v in h.items() if k not in ("text", "download_location")}
                 meta.update({"query": q, "sha256": hashlib.sha256(data).hexdigest(), "downloaded": time.strftime("%Y-%m-%d"),

@@ -151,7 +151,7 @@ def reminder_done(body: Done):
 async def _sync(job):
     root = bf_root()
     job.update(message="Synchronisiere mit YouTube …")
-    proc = await asyncio.create_subprocess_exec(sys.executable, str(root / "tools" / "sync.py"), cwd=str(root),
+    proc = await asyncio.create_subprocess_exec(sys.executable, str(root / "tools" / "sync.py"), "--no-browser", cwd=str(root),
                                                 stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT)
     out, _ = await proc.communicate()
     text = out.decode("utf-8", errors="replace")
@@ -199,6 +199,9 @@ def add_sale(s: SaleIn):
 def del_sale(sid: int):
     _, store, _ = tools()
     with store.tx() as c:
+        # nichts endgültig löschen: Zeile in den Papierkorb-Tabelle verschieben
+        c.execute("CREATE TABLE IF NOT EXISTS sales_papierkorb AS SELECT *, '' AS removed_at FROM sales WHERE 0")
+        c.execute("INSERT INTO sales_papierkorb SELECT *, datetime('now') FROM sales WHERE id=?", (sid,))
         c.execute("DELETE FROM sales WHERE id=?", (sid,))
     return {"ok": True}
 

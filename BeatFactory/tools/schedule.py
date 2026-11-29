@@ -44,6 +44,8 @@ def main():
         for d, m in items:
             if m.get("schedule") and not m.get("youtube"):
                 m.pop("schedule")
+                if m.get("status") == "scheduled":
+                    m["status"] = "rendered"
                 bf.write_json(d / "meta.json", m)
         print("Termine zurückgesetzt.")
         return

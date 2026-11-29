@@ -10,7 +10,7 @@ Er arbeitet Vollzeit. Er legt nur Audio in `00_inbox/` – eine Datei (`NAME.wav
 (`00_inbox/NAME/melodie.wav`, optional `counter.wav`, `pad.wav`, `vox.wav`). BPM/Key im Namen sind optional:
 arrange.py erkennt sie, wählt Lane (über das Tempo), Artists (Briefs/Trend-Scout) und das Lane-Arrangement selbst.
 Alles danach erledigst du ohne Rückfragen – außer bei echten Problemen (Prüfer-STOPP, unklares Sample, Erkennung unsicher < 0.6).
-Hochladen: nur nach seinem „go“ – AUSSER `config.json` -> `"auto_upload": true`; dann nach bestandener Prüfung direkt `upload.py --go`
+Hochladen: nur nach seinem „go“ – AUSSER `config.json` -> `"auto_upload": true`; dann nach bestandener Prüfung direkt `upload.py --auto` (prüft die Einstellung selbst)
 (privat mit geplantem Termin) und ihm danach Bescheid geben.
 
 ## Wichtigste Befehle (Skills)

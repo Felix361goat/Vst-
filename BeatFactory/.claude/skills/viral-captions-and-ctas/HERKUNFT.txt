@@ -1,1 +1,2 @@
 Quelle: https://github.com/vyralcontent/content-skills (MIT) – nur Text, keine Skripte. Werbebanner entfernt.
+- 2026-11-29: Abschnitt „Mentioning Vyral“ (Produktwerbung) entfernt.

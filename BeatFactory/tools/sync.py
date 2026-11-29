@@ -290,12 +290,13 @@ def authed_get(creds):
 
 
 # ------------------------------------------------------------------ main
-def run(days=35, yt_data=None, yt_analytics=None, yt_reporting=None, http_get=None):
+def run(days=35, yt_data=None, yt_analytics=None, yt_reporting=None, http_get=None, interactive=True):
+    """interactive=False (Automatik/Dashboard): nie Browser-Login öffnen, sondern sauber mit Fehler abbrechen."""
     cfg = bf.load_config()
     if yt_data is None:
         import yt
-        yt_data, yt_analytics, yt_reporting = yt.data(), yt.analytics(), yt.reporting()
-        http_get = authed_get(yt.credentials())
+        yt_data, yt_analytics, yt_reporting = yt.data(interactive), yt.analytics(interactive), yt.reporting(interactive)
+        http_get = authed_get(yt.credentials(interactive))
     report = {}
     vids = sync_videos(yt_data, cfg)
     report["videos"] = len(vids)
@@ -315,9 +316,10 @@ def run(days=35, yt_data=None, yt_analytics=None, yt_reporting=None, http_get=No
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--days", type=int, default=35)
+    ap.add_argument("--no-browser", action="store_true", help="für Automatik: kein Login-Fenster öffnen")
     args = ap.parse_args()
     try:
-        rep = run(args.days)
+        rep = run(args.days, interactive=not args.no_browser)
     except Exception as e:
         store.log("sync", False, str(e))
         print(f"FEHLER beim Sync: {e}")

@@ -25,7 +25,9 @@ def find_cover(beat_dir, meta, used):
     for f in sorted(covers.glob("*")):
         if f.is_file() and f.suffix.lower() in IMG_EXT and bf.slug(f.stem) == bf.slug(meta["name"]):
             return f
-    pool = sorted(f for f in (covers / "pool").glob("*") if f.suffix.lower() in IMG_EXT)
+    lane = meta.get("genre") or ""
+    pool = sorted(f for f in (covers / "pool" / lane).glob("*") if lane and f.suffix.lower() in IMG_EXT) \
+        or sorted(f for f in (covers / "pool").glob("*") if f.is_file() and f.suffix.lower() in IMG_EXT)
     if pool:
         low = min(used.get(f.name, 0) for f in pool)
         pick = next(f for f in pool if used.get(f.name, 0) == low)

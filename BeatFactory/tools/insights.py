@@ -125,15 +125,25 @@ def videos(include_shorts=False):
         views_total = t.get("views") if t.get("views") is not None else v.get("lifetime_views")
         net_subs = (t.get("subs_gained") or 0) - (t.get("subs_lost") or 0) if t else None
         rr = reach.get(v["video_id"], [])
-        first28 = [r for r in rr if pub and r["day"] <= (dt.date.fromisoformat(pub) + dt.timedelta(days=27)).isoformat()] or rr
+        first28 = [r for r in rr if pub and r["day"] <= (dt.date.fromisoformat(pub) + dt.timedelta(days=27)).isoformat()]
         imp = sum(r["impressions"] or 0 for r in first28) if first28 else None
         ctr = (sum((r["impressions"] or 0) * (r["ctr"] or 0) for r in first28) / imp) if imp else None
         reach_src = "api" if first28 else None
+        # Daten außerhalb der ersten 28 Tage (API später eingerichtet / CSV mit anderem Zeitraum): nur anzeigen,
+        # NICHT als „erste 28 Tage“ werten (reach_first28=False -> Testphase lässt sie weg)
+        if imp is None and rr:
+            imp = sum(r["impressions"] or 0 for r in rr)
+            ctr = (sum((r["impressions"] or 0) * (r["ctr"] or 0) for r in rr) / imp) if imp else None
+            reach_src = "api (nicht erste 28 Tage)"
         if imp is None and v["video_id"] in reach_csv:
             rc = reach_csv[v["video_id"]]
-            imp, ctr, reach_src = rc["impressions"], rc["ctr"], "csv"
-        s_key = v.get("beat_dir") or v["video_id"]
-        s_cnt, s_sum = sales.get(s_key, [0, 0.0])
+            imp, ctr, reach_src = rc["impressions"], rc["ctr"], "csv (Zeitraum lt. Export)"
+        bd = v.get("beat_dir") or ""
+        bname = (bd.split("_")[1] if bd.count("_") >= 1 else bd).upper()
+        s_cnt, s_sum = 0, 0.0
+        for k in {bd, v["video_id"], bname} - {""}:
+            s_cnt += sales.get(k, [0, 0.0])[0]
+            s_sum += sales.get(k, [0, 0.0])[1]
         top_src = traffic.get(v["video_id"], [{}])[0].get("source") if traffic.get(v["video_id"]) else None
         out.append({
             "video_id": v["video_id"], "title": v.get("title"), "published": pub, "age_days": round(age, 1) if age else None,
@@ -148,7 +158,7 @@ def videos(include_shorts=False):
             "impressions": imp, "ctr": round(ctr, 4) if ctr is not None else None, "reach_source": reach_src,
             "clicks": round(imp * ctr) if imp and ctr is not None else None,
             "hook_retention": round(hook[v["video_id"]], 3) if v["video_id"] in hook else None,
-            "top_traffic": top_src, "sales": s_cnt, "revenue": round(s_sum, 2),
+            "top_traffic": top_src, "reach_first28": reach_src == "api", "sales": s_cnt, "revenue": round(s_sum, 2),
         })
     out.sort(key=lambda x: x["published"] or "", reverse=True)
     return out
@@ -205,7 +215,7 @@ def test_phase():
     res = []
     for lane in lanes:
         vs = [v for v in vids if v["lane"] == lane]
-        clicks = med([v["clicks"] for v in vs])
+        clicks = med([v["clicks"] for v in vs if v.get("reach_first28")])  # nur echte Erste-28-Tage-Werte
         fallback = clicks is None
         base = clicks if not fallback else med([v["views_28d"] or v["views_7d"] for v in vs])
         sales = sum(v["sales"] for v in vs)
@@ -246,7 +256,7 @@ def usage():
                 if d.is_dir():
                     name = d.name.split("_")[0]
                     sets.append({"set": name, "genre": g.name, "folder": d.name, "used": drum.get(name, 0)})
-    pool = [f.name for f in (bf.ROOT / "covers" / "pool").glob("*") if f.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"}]
+    pool = [f.name for f in (bf.ROOT / "covers" / "pool").rglob("*") if f.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"}]
     covers = [{"cover": f, "used": cov.get(f, 0)} for f in pool]
     covers.sort(key=lambda x: -x["used"])
     unused = sum(1 for c in covers if c["used"] == 0)

@@ -125,7 +125,12 @@ def measure_lufs(arr):
                         "-af", "ebur128=framelog=quiet", "-f", "null", "-"],
                        input=np.ascontiguousarray(arr, np.float32).tobytes(), capture_output=True)
     m = re.findall(r"I:\s+(-?\d+(?:\.\d+)?) LUFS", r.stderr.decode(errors="replace"))
-    return float(m[-1]) if m else -70.0
+    if not m:
+        raise RuntimeError("Lautheit nicht messbar (ffmpeg ebur128) – ist die Audiodatei leer/stumm?")
+    v = float(m[-1])
+    if v <= -69:
+        raise RuntimeError("Audio ist (fast) stumm – bitte Export prüfen.")
+    return v
 
 
 def master(mix, cfg):
@@ -202,6 +207,9 @@ def resolve(src, cfg):
         if info["key"] is None:
             info["key"] = d["key"]
         print(f"  erkannt: {info['bpm']:g} BPM, {info['key']} (Sicherheit {d['key_confidence']}) -> Lane {info['genre']}")
+        if (d.get("key_confidence") or 0) < 0.6:
+            d["unsicher"] = True
+            print("  ! Key-Erkennung unsicher (< 0.6) – Key bitte prüfen (im Namen angeben, z. B. _Cmin)")
     if not info["genre"]:
         import detect
         info["genre"] = detect.fit_to_lane(info["bpm"], cfg)[1]
@@ -382,7 +390,7 @@ def main():
             print(f"  FEHLER: {e}")
             continue
         done.mkdir(exist_ok=True)
-        shutil.move(str(mel), done / mel.name)
+        shutil.move(str(mel), str(bf.free_path(done / mel.name)))
         bf.write_json(usage_path, usage)
         print(f"  OK -> {out_dir.name}  (Drums: {meta['drumset']}, {meta['duration_sec']}s, {meta['notes']['lufs']} LUFS)")
 

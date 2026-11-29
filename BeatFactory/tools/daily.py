@@ -20,7 +20,7 @@ def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "taeglich"
     lines = []
     try:
-        r = sync.run()
+        r = sync.run(interactive=False)
         lines.append(f"Sync OK: {r['videos']} Videos")
         forecast.evaluate()
     except Exception as e:

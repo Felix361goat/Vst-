@@ -52,9 +52,10 @@ def key(y):
     chroma = np.zeros(12)
     np.add.at(chroma, pc, np.log1p(mag[sel] ** 2).mean(axis=1))
     c = (chroma - chroma.mean()) / (chroma.std() + 1e-9)
-    best = max(((float(np.corrcoef(c, (np.roll(p, t) - p.mean()) / p.std())[0, 1]), t, m)
+    best = max(((float(np.nan_to_num(np.corrcoef(c, (np.roll(p, t) - p.mean()) / p.std())[0, 1], nan=-1.0)), t, m)
                 for t in range(12) for m, p in (("maj", MAJOR), ("min", MINOR))))
-    return f"{NAMES[best[1]]}{best[2]}", round(best[0], 2)
+    conf = best[0] if np.isfinite(best[0]) else 0.0   # stilles Audio -> NaN -> unsicher
+    return f"{NAMES[best[1]]}{best[2]}", round(conf, 2)
 
 
 def fit_to_lane(b, cfg):

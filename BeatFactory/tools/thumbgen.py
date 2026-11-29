@@ -103,7 +103,7 @@ def main():
         src = d / f"cover_{sys.argv[3].upper()}.jpg"
         if (d / "cover.jpg").exists():
             (d / "_papierkorb").mkdir(exist_ok=True)
-            shutil.move(str(d / "cover.jpg"), str(d / "_papierkorb" / "cover.jpg"))
+            shutil.move(str(d / "cover.jpg"), str(bf.free_path(d / "_papierkorb" / "cover.jpg")))
         shutil.copy2(src, d / "cover.jpg")
         print(f"cover.jpg = Variante {sys.argv[3].upper()} – jetzt: python tools/render.py --force")
         return

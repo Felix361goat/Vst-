@@ -17,6 +17,7 @@ WARN (Hinweis, kein Stopp):
   - Thumbnail-Text unten rechts (Zeitstempel verdeckt ihn) / mehr als 1 Wort
 """
 import datetime as dt
+import json
 import re
 import sys
 
@@ -123,6 +124,18 @@ def check(beat_dir, meta, all_beats, cfg):
     return block + tb, warn + tw
 
 
+def fingerprint(beat_dir, meta):
+    """Hash über Texte + Thumbnail + Video: ändert sich etwas, gilt die alte Freigabe nicht mehr."""
+    import hashlib
+    h = hashlib.sha256(json.dumps(meta.get("upload") or {}, sort_keys=True, ensure_ascii=False).encode())
+    v = meta.get("video") or {}
+    for f in (v.get("thumbnail") or "thumbnail.jpg", v.get("main") or ""):
+        p = beat_dir / f
+        if f and p.is_file():
+            h.update(p.read_bytes() if p.stat().st_size < 5_000_000 else f"{p.stat().st_size}:{p.stat().st_mtime_ns}".encode())
+    return h.hexdigest()[:16]
+
+
 def manual_block(name, reason):
     """Vom Prüfer-Agenten nach Sichtprüfung (z. B. Pressefoto im Thumbnail): Upload sperren."""
     for d in sorted((bf.ROOT / "01_beats").glob("*")):
@@ -138,7 +151,23 @@ def manual_block(name, reason):
     sys.exit(f"Kein Beat mit „{name}“ gefunden.")
 
 
+def unblock(name):
+    for d in sorted((bf.ROOT / "01_beats").glob("*")):
+        if d.is_dir() and name.lower().replace(" ", "") in d.name.lower():
+            m = bf.read_json(d / "meta.json")
+            p = m.get("pruefung") or {}
+            p["block"] = [b for b in p.get("block", []) if not b.startswith("Sichtprüfung:")]
+            p["ok"] = False   # neu prüfen lassen
+            m["pruefung"] = p
+            bf.write_json(d / "meta.json", m)
+            print(f"Sichtprüfungs-STOPP entfernt: {d.name} – jetzt python tools/pruefer.py laufen lassen.")
+            return
+    sys.exit(f"Kein Beat mit „{name}“ gefunden.")
+
+
 def main():
+    if len(sys.argv) >= 3 and sys.argv[1] == "--unblock":
+        return unblock(sys.argv[2])
     if len(sys.argv) >= 4 and sys.argv[1] == "--block":
         return manual_block(sys.argv[2], " ".join(sys.argv[3:]))
     flt = sys.argv[1].lower() if len(sys.argv) > 1 else ""
@@ -149,7 +178,10 @@ def main():
         if (m.get("youtube") or {}).get("main") or (flt and flt not in d.name.lower()):
             continue
         block, warn = check(d, m, all_beats, cfg)
-        m["pruefung"] = {"ok": not block, "block": block, "warn": warn, "ts": dt.datetime.now().isoformat(timespec="minutes")}
+        manual = [b for b in (m.get("pruefung") or {}).get("block", []) if b.startswith("Sichtprüfung:")]  # bleibt bis von Hand entfernt
+        block = block + manual
+        m["pruefung"] = {"ok": not block, "block": block, "warn": warn, "ts": dt.datetime.now().isoformat(timespec="minutes"),
+                         "fingerprint": fingerprint(d, m)}
         bf.write_json(d / "meta.json", m)
         print(f"{'OK   ' if not block else 'STOPP'} {d.name}")
         for b in block:
