@@ -1,3 +1,5 @@
+> **Neu:** Lies zuerst **START_HIER.md** (30-Minuten-Ablauf, YouTube-Analytics, Automatik). Diese Datei beschreibt die Grundlagen der Pipeline.
+
 # BeatFactory – Anleitung
 
 Du machst die Melodie. Der Rest läuft automatisch: Drums dazu, Arrangement, Master, Video, Short, Thumbnail, Titel und Beschreibung, Termin und Upload.
@@ -92,7 +94,7 @@ Füll den Pool am besten einmal im Monat mit 20–30 Bildern.
 ## 5. YouTube-Upload einrichten (einmal, ca. 15 Min.)
 
 1. Geh auf https://console.cloud.google.com und leg ein **neues Projekt** an, z. B. „BeatFactory“.
-2. Unter **APIs & Dienste → Bibliothek**: „YouTube Data API v3“ suchen und **aktivieren**.
+2. Unter **APIs & Dienste → Bibliothek** aktivieren: „YouTube Data API v3“, „YouTube Analytics API“, „YouTube Reporting API“.
 3. Unter **OAuth-Zustimmungsbildschirm**:
    - „Extern“ auswählen.
    - App-Name und deine Mail eintragen.
@@ -103,7 +105,7 @@ Füll den Pool am besten einmal im Monat mit 20–30 Bildern.
 5. Beim ersten Upload öffnet sich der Browser. Melde dich dort mit deinem YouTube-Account an.
 6. **Verifizier deinen Kanal per Telefon** (youtube.com/verify). Ohne das gehen keine eigenen Thumbnails.
 
-Das Skript bekommt **nur die Erlaubnis zum Hochladen**. Löschen oder ändern kann es nichts. Videos werden privat hochgeladen und gehen zum geplanten Termin automatisch online.
+Das Skript bekommt **nur drei Rechte**: Analytics lesen, Kanal lesen, Hochladen. Löschen oder ändern kann es nichts. Videos werden privat hochgeladen und gehen zum geplanten Termin automatisch online.
 **Gib den Ordner `secrets/` niemals weiter.**
 
 ---
