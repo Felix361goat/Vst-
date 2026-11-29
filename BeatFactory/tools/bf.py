@@ -5,6 +5,13 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
+
+# Windows-Aufgabenplanung startet Python ohne UTF-8-Konsole -> Sonderzeichen (✗, „…“) dürfen nie einen Lauf abbrechen
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
 SR = 44100
 
 NOTES = {"C": 0, "C#": 1, "DB": 1, "D": 2, "D#": 3, "EB": 3, "E": 4, "F": 5, "F#": 6,
