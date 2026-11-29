@@ -27,6 +27,15 @@ data.setdefault("mcpServers", {})["beatfactory"] = {
     "args": [str(root / "tools" / "mcp_server.py")],
     "env": {"PYTHONIOENCODING": "utf-8"},
 }
+assistant = root.parent / "beat-dashboard" / "assistant_mcp.py"
+if assistant.exists():   # Sprach-Assistent: Aufgaben, Content-Plan, Drehs, Leads, Verkäufe
+    data["mcpServers"]["assistent"] = {
+        "command": sys.executable,
+        "args": [str(assistant)],
+        "env": {"PYTHONIOENCODING": "utf-8", "BEATFACTORY_DIR": str(root)},
+    }
 path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
 print(f"OK – eingetragen in {path}")
 print("Claude Desktop komplett beenden (auch im Infobereich) und neu starten. Dann fragen: „Wie liefen meine letzten Videos?“")
+if assistant.exists():
+    print("Sprach-Assistent ist auch drin: „Was steht heute an?“, „Erinner mich Freitag an die Drum-Sets“ (Mikrofon oder Win+H).")

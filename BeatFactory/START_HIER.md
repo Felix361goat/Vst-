@@ -16,6 +16,16 @@ Prüfung, Upload, Analyse, Trend-Scout, nächste Beat-Ideen.
    Willst du gar nicht mehr bestätigen? In `config.json` `"auto_upload": true` setzen – dann lädt es nach bestandener Prüfung selbst hoch (privat mit Termin, du kannst in YouTube Studio noch eingreifen).
 4. Nach dem Upload (2 Minuten, darf das Tool absichtlich nicht): Video zur Lane-Playlist hinzufügen, ggf. Thumbnail-Test („Testen & vergleichen“) starten, Short-Captions in Buffer kopieren. Die Liste steht im Dashboard unter Beat-Fabrik → To-dos.
 
+## Reden statt tippen (Sprach-Assistent)
+Nach „Claude verbinden“ (Einrichtung, Schritt 4) kannst du in Claude Desktop einfach sprechen: Mikrofon-Knopf oder **Win + H**.
+- „Was steht heute an?“
+- „Erinner mich Freitag um 18 Uhr, die Drum-Sets zu bauen.“ → landet unter **Aufgaben**
+- „Trag ein: Samstag 14 Uhr Dreh mit Yung X in Mödling.“ → **Drehs**
+- „Plan für Mittwoch einen YouTube-Beat LOCKED.“ → **Content-Plan**
+- „Pizzeria Roma hat geantwortet, nächste Woche nachfassen.“ → **Leads**
+- „Hab LOCKED als MP3-Lease für 30 Euro verkauft.“ → **Verkäufe**
+- „Wie liefen meine letzten Videos?“ / „Was soll ich als Nächstes bauen?“
+
 ## Was du jede Woche tust
 - Sonntag: Kurznachricht mit Wochenreport + 3 Beat-Ideen lesen (Artist, BPM, Key, Drum-Set, Melodie-Idee, Dateiname). Die nächste Woche einfach danach bauen.
 - Einmal im Monat: 20–30 neue Bilder nach `covers/pool/` (oder `python tools/thumbgen.py pool 10 detroit`), neue Drum-Sets wenn Lust.
@@ -25,6 +35,7 @@ Jederzeit in Claude fragen: „Was soll ich als Nächstes machen?“, „Wie lie
 ---
 
 ## Einmal einrichten (ca. 45 Minuten, alles gratis)
+**Am einfachsten:** Dashboard öffnen → **Einrichtung**. Dort sind alle Schritte mit Häkchen und Knöpfen. Die Liste hier unten ist dasselbe zum Nachlesen.
 
 1. **setup.bat** doppelklicken (Python, ffmpeg, Pakete).
 2. **config.json** ausfüllen: `producer_name`, `links` (BeatStars, Mail, Instagram, YouTube-Kanal-Link, MailerLite-Formular unter `free_beat_signup`).
