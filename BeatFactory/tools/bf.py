@@ -107,6 +107,35 @@ def parse_melody_name(stem):
     return info
 
 
+def parse_loose(stem):
+    """Toleranter Parser: nimmt, was im Namen steht – fehlende Werte bleiben None (werden dann erkannt/gewählt).
+    Erlaubt z. B.  LOCKED.wav  |  LOCKED_Cmin.wav  |  LOCKED 100bpm.wav  |  NAME_100bpm_Cmin_detroit_veeze.wav"""
+    import re as _re
+    parts = [p for p in _re.split(r"[_\s]+", stem) if p]
+    info = {"name": None, "bpm": None, "key": None, "genre": None, "artists": [], "variant": "A", "sample": False}
+    rest = []
+    for p in parts:
+        pl = p.lower()
+        m = _re.fullmatch(r"(\d{2,3}(?:\.\d+)?)bpm|bpm(\d{2,3})", pl)
+        if m:
+            info["bpm"] = float(m.group(1) or m.group(2))
+        elif pl in ("sample", "smp"):
+            info["sample"] = True
+        elif info["key"] is None and rest and parse_key(p) and len(p) >= 2:
+            info["key"] = p
+        else:
+            rest.append(p)
+    if rest:
+        info["name"] = rest[0].replace("-", " ").upper()
+    genres = {d.name.lower() for d in (ROOT / "drums").glob("*") if d.is_dir()}
+    for p in rest[1:]:
+        if p.lower() in genres and not info["genre"]:
+            info["genre"] = p.lower()
+        elif info["genre"] and not info["artists"]:
+            info["artists"] = [a for a in p.split("-") if a]
+    return info
+
+
 def slug(s):
     return re.sub(r"[^A-Za-z0-9]+", "-", s).strip("-").lower()
 

@@ -146,8 +146,90 @@ def master(mix, cfg):
 
 
 # ---------------------------------------------------------------- Arrangement
+STEM_ROLES = {"melody": ["melodie", "melody", "mel", "main", "lead", "loop"], "counter": ["counter", "ctr", "gegenmelodie", "countermelody"],
+              "pad": ["pad", "texture", "chords", "akkorde", "keys", "atmo"], "vox": ["vox", "vocal", "vocals", "chop", "chops", "stimme"],
+              "bass": ["bass", "sub"]}
+
+
+def stem_role(name):
+    n = name.lower()
+    for role, words in STEM_ROLES.items():
+        if any(w in n for w in words):
+            return role
+    return "melody"
+
+
+def resolve(src, cfg):
+    """Datei ODER Ordner mit Stems -> fertige Infos. Fehlendes (BPM, Key, Lane, Artists, Name) wird erkannt bzw. gewählt."""
+    info = bf.parse_loose(src.stem if src.is_file() else src.name)
+    if src.is_dir():
+        files = sorted(f for f in src.iterdir() if f.is_file() and f.suffix.lower() in AUDIO_EXT)
+        if not files:
+            raise ValueError(f"Ordner {src.name} enthält keine Audiodateien")
+        stems = {}
+        for f in files:
+            r = stem_role(f.stem)
+            while r in stems:
+                r += "2"
+            stems[r] = f
+        if "melody" not in stems:
+            first = next(iter(stems))
+            stems["melody"] = stems.pop(first)
+        note = src / "info.txt"  # optional: "bpm=100 key=Cmin lane=detroit artists=veeze-babyfaceray"
+        if note.exists():
+            for k, v in (kv.split("=", 1) for kv in note.read_text(encoding="utf-8").split() if "=" in kv):
+                k = k.lower()
+                if k == "bpm":
+                    info["bpm"] = float(v)
+                elif k in ("key", "tonart") and bf.parse_key(v):
+                    info["key"] = v
+                elif k in ("lane", "genre"):
+                    info["genre"] = v.lower()
+                elif k == "artists":
+                    info["artists"] = [a for a in v.split("-") if a]
+                elif k == "sample":
+                    info["sample"] = v.lower() in ("ja", "yes", "1", "true")
+    else:
+        stems = {"melody": src}
+    detected = {}
+    if info["bpm"] is None or info["key"] is None:
+        import detect
+        d = detect.analyze(stems["melody"])
+        detected = d
+        if info["bpm"] is None:
+            info["bpm"], lane = detect.fit_to_lane(d["bpm_raw"], cfg)
+            info["genre"] = info["genre"] or lane
+        if info["key"] is None:
+            info["key"] = d["key"]
+        print(f"  erkannt: {info['bpm']:g} BPM, {info['key']} (Sicherheit {d['key_confidence']}) -> Lane {info['genre']}")
+    if not info["genre"]:
+        import detect
+        info["genre"] = detect.fit_to_lane(info["bpm"], cfg)[1]
+    if not info["artists"]:
+        info["artists"] = pick_artists(info["genre"], cfg)
+        print(f"  Artists gewählt: {', '.join(info['artists'])} (aus Briefs/Trend-Scout/Lane)")
+    if not info["name"]:
+        info["name"] = "UNTITLED"
+    return info, stems, detected
+
+
+def pick_artists(lane, cfg):
+    """Artist für den Titel: letzter Brief dieser Lane > Trend-Scout-Favorit > Lane-Standard."""
+    try:
+        import store
+        b = store.latest_output("briefs")
+        for x in ((b or {}).get("data") or {}).get("briefs", []):
+            if x.get("lane") == lane and x.get("artists"):
+                return [bf.slug(a).replace("-", "") for a in str(x["artists"]).split(" x ")][:2]
+    except Exception:
+        pass
+    return (cfg.get("genres", {}).get(lane or "", {}).get("default_artists") or [])[:2]
+
+
 def arrange(mel_path, cfg, sets, usage, template_name, forced_set=None):
-    info = bf.parse_melody_name(mel_path.stem)
+    info, stem_files, detected = resolve(mel_path, cfg)
+    if template_name == cfg["default_template"] and (cfg.get("genre_templates") or {}).get(info["genre"]):
+        template_name = cfg["genre_templates"][info["genre"]]  # Lane-eigenes Arrangement (Länge/Teile)
     root, mode, key_pretty = bf.parse_key(info["key"])
     bpm = info["bpm"]
     ds = choose_set(sets, info["genre"], bpm, usage, forced_set)
@@ -169,7 +251,9 @@ def arrange(mel_path, cfg, sets, usage, template_name, forced_set=None):
     mel_bus = np.zeros((total, 2), np.float32)
     cache = {}
 
-    mel, mel_bars = fit_bars(bf.load_audio(mel_path), bar_len, mel_path.name)
+    loaded = {role: fit_bars(bf.load_audio(f), bar_len, f.name) for role, f in stem_files.items()}
+    mel_bars = loaded["melody"][1]
+    layers = (cfg.get("layers") or {}).get(info["genre"] or "", (cfg.get("layers") or {}).get("default", {}))
     sections_out, bar = [], 0
     for entry in template:
         sec, n = entry["section"], entry["bars"]
@@ -186,7 +270,20 @@ def arrange(mel_path, cfg, sets, usage, template_name, forced_set=None):
             loop = load_stem(f, tempo_ratio, semis if stem in PITCHED else 0, cache)
             loop, _ = fit_bars(loop, bar_len, f"{ds['name']}/{f.name}")
             place(drums, loop * db(gains.get(stem, gains["other"])), start, length)
-        m = mel * db(gains["melody"] + mel_db)
+        m = np.zeros((max(len(a) for a, _ in loaded.values()), 2), np.float32)
+        for role, (audio, _) in loaded.items():
+            base = role.rstrip("0123456789")
+            lay = (layers.get(sec) or {})
+            if base != "melody" and base in lay and lay[base] is None:
+                continue  # diese Spur spielt in diesem Teil nicht
+            if base != "melody" and base not in lay and lay:
+                continue
+            g = gains.get(base, gains.get("melody", 0.0)) + (lay.get(base) or 0.0 if base != "melody" else mel_db + (lay.get("melody") or 0.0))
+            seg = np.zeros_like(m)
+            seg[:len(audio)] = audio[:len(m)]
+            if len(audio) < len(m):  # kürzere Loops wiederholen
+                seg = np.tile(audio, (int(np.ceil(len(m) / len(audio))), 1))[:len(m)]
+            m += seg * db(g)
         if sec == "intro" and cfg["mix"].get("intro_lowpass_hz"):
             sos = butter(4, cfg["mix"]["intro_lowpass_hz"], "low", fs=bf.SR, output="sos")
             m = sosfilt(sos, m, axis=0).astype(np.float32)
@@ -237,7 +334,8 @@ def arrange(mel_path, cfg, sets, usage, template_name, forced_set=None):
     bf.save_audio(mastered, out_dir / f"{base}.mp3")
     bf.save_audio(tagged, out_dir / f"{base}_TAGGED.wav")                  # für YouTube
     bf.save_audio(tagged, out_dir / f"{base}_TAGGED.mp3")
-    shutil.copy2(mel_path, out_dir / f"_melodie{mel_path.suffix}")
+    for role, f in stem_files.items():
+        shutil.copy2(f, out_dir / f"_{role}{f.suffix}")
 
     first_hook = next((s["start_sec"] for s in sections_out if s["section"] == "hook"), 0)
     meta = {
@@ -245,12 +343,12 @@ def arrange(mel_path, cfg, sets, usage, template_name, forced_set=None):
         "name": info["name"], "bpm": bpm, "key": key_pretty, "genre": info["genre"],
         "artists": info["artists"], "drumset": ds["name"], "template": template_name,
         "duration_sec": round(len(mastered) / bf.SR, 1), "hook_start_sec": first_hook,
-        "sections": sections_out, "melody_bars": mel_bars,
+        "sections": sections_out, "melody_bars": mel_bars, "stems": sorted(stem_files), "detected": detected or None,
         "files": {"wav": f"{base}.wav", "mp3": f"{base}.mp3", "tagged_wav": f"{base}_TAGGED.wav",
                   "tagged_mp3": f"{base}_TAGGED.mp3"},
         "notes": {"808_shift_semitones": semis, "tempo_ratio": round(tempo_ratio, 4), "master_gain_db": round(gain, 1),
                   "lufs": round(measure_lufs(mastered), 1)},
-        "samples": "ungeklärt" if re.search(r"(^|_)(sample|smp)(_|$)", mel_path.stem.lower()) else "keine",
+        "samples": "ungeklärt" if info.get("sample") else "keine",
         "upload": None
     }
     bf.write_json(out_dir / "meta.json", meta)
@@ -267,7 +365,8 @@ def main():
     tpl = args.template or cfg["default_template"]
     inbox = bf.ROOT / "00_inbox"
     done = inbox / "_erledigt"
-    melodies = sorted(f for f in inbox.iterdir() if f.is_file() and f.suffix.lower() in AUDIO_EXT)
+    melodies = sorted(f for f in inbox.iterdir() if (f.is_file() and f.suffix.lower() in AUDIO_EXT)
+                      or (f.is_dir() and not f.name.startswith("_")))
     if not melodies:
         print("Keine Melodien in 00_inbox gefunden.")
         return

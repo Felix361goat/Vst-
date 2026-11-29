@@ -21,10 +21,13 @@
       "808": -3.0,
       "bass": -3.0,
       "fx": -10.0,
-      "other": -6.0
+      "other": -6.0,
+      "counter": -3.0,
+      "pad": -6.0,
+      "vox": -4.0
     },
     "pre_hook_dropout_beats": 1,
-    "intro_lowpass_hz": 900,
+    "intro_lowpass_hz": 1100,
     "outro_fade_bars": 4
   },
   "voice_tag": {
@@ -121,6 +124,62 @@
       {
         "section": "outro",
         "bars": 8
+      }
+    ],
+    "detroit": [
+      {
+        "section": "intro",
+        "bars": 4
+      },
+      {
+        "section": "hook",
+        "bars": 16
+      },
+      {
+        "section": "verse",
+        "bars": 16
+      },
+      {
+        "section": "hook",
+        "bars": 16
+      },
+      {
+        "section": "outro",
+        "bars": 4
+      }
+    ],
+    "emotional": [
+      {
+        "section": "intro",
+        "bars": 8
+      },
+      {
+        "section": "hook",
+        "bars": 16
+      },
+      {
+        "section": "verse",
+        "bars": 16
+      },
+      {
+        "section": "hook",
+        "bars": 16
+      },
+      {
+        "section": "verse",
+        "bars": 16
+      },
+      {
+        "section": "bridge",
+        "bars": 8
+      },
+      {
+        "section": "hook",
+        "bars": 16
+      },
+      {
+        "section": "outro",
+        "bars": 4
       }
     ]
   },
@@ -226,7 +285,7 @@
     "detroit": {
       "label": "Detroit",
       "bpm": [
-        96,
+        85,
         105
       ],
       "vibes": [
@@ -247,7 +306,7 @@
       "label": "Emotional Trap",
       "bpm": [
         140,
-        160
+        170
       ],
       "vibes": [
         "Emotional",
@@ -322,5 +381,109 @@
     "unlimited": {
       "price": 199.99
     }
+  },
+  "layers": {
+    "default": {
+      "intro": {
+        "melody": 0,
+        "counter": null,
+        "pad": 0,
+        "vox": 0
+      },
+      "hook": {
+        "melody": 0,
+        "counter": 0,
+        "pad": 0,
+        "vox": 0
+      },
+      "verse": {
+        "melody": -2,
+        "counter": null,
+        "pad": -6,
+        "vox": null
+      },
+      "bridge": {
+        "melody": -3,
+        "counter": null,
+        "pad": 0,
+        "vox": 0
+      },
+      "outro": {
+        "melody": 0,
+        "counter": null,
+        "pad": 0,
+        "vox": null
+      }
+    },
+    "detroit": {
+      "intro": {
+        "melody": 0,
+        "counter": null,
+        "pad": 0,
+        "vox": 0
+      },
+      "hook": {
+        "melody": 0,
+        "counter": 0,
+        "pad": 0,
+        "vox": 0
+      },
+      "verse": {
+        "melody": -2,
+        "counter": null,
+        "pad": null,
+        "vox": null
+      },
+      "bridge": {
+        "melody": -3,
+        "counter": null,
+        "pad": 0,
+        "vox": 0
+      },
+      "outro": {
+        "melody": 0,
+        "counter": null,
+        "pad": 0,
+        "vox": null
+      }
+    },
+    "emotional": {
+      "intro": {
+        "melody": 0,
+        "counter": null,
+        "pad": 0,
+        "vox": 0
+      },
+      "hook": {
+        "melody": 0,
+        "counter": 0,
+        "pad": 0,
+        "vox": 0
+      },
+      "verse": {
+        "melody": -2,
+        "counter": null,
+        "pad": -6,
+        "vox": null
+      },
+      "bridge": {
+        "melody": 0,
+        "counter": 0,
+        "pad": 0,
+        "vox": 0
+      },
+      "outro": {
+        "melody": 0,
+        "counter": null,
+        "pad": 0,
+        "vox": null
+      }
+    }
+  },
+  "auto_upload": false,
+  "auto_upload_note": "true = nach bestandener Prüfung ohne Nachfrage hochladen (privat, mit geplantem Termin). Standard: false.",
+  "genre_templates": {
+    "detroit": "detroit",
+    "emotional": "emotional"
   }
 }
