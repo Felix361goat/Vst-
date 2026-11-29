@@ -1,0 +1,15 @@
+BEATFACTORY + BEAT DASHBOARD
+============================
+
+1. Diesen Ordner irgendwohin entpacken, wo er bleiben darf (z. B. C:\Users\DU\BeatFactory-App).
+   NICHT im Download-Ordner lassen und NICHT in OneDrive.
+2. INSTALLIEREN.bat doppelklicken. Installiert Python/ffmpeg falls noetig, alle Pakete,
+   legt "Beat Dashboard" auf den Desktop und oeffnet das Dashboard im Browser.
+3. Danach: BeatFactory\START_HIER.md lesen. Darin: YouTube verbinden, Claude verbinden, Handy-Nachrichten.
+
+Ordner:
+  BeatFactory\       deine Beat-Pipeline (00_inbox = hier legst du Melodien rein)
+  beat-dashboard\    das Dashboard (Beat-Fabrik, Leads, Rechnungen, Shoots, Content ...)
+
+Thumbnails: BeatFactory\docs\THUMBNAILS.md
+Wenn Windows "Der Computer wurde durch Windows geschuetzt" zeigt: "Weitere Informationen" -> "Trotzdem ausfuehren".

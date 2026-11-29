@@ -30,6 +30,15 @@ if errorlevel 1 (
   copy /y requirements.txt .venv\req.installed >nul
 )
 
+rem ---- BeatFactory-Pakete (YouTube-Sync aus dem Dashboard) ------------------
+if exist "..\BeatFactory\requirements.txt" (
+  fc /b "..\BeatFactory\requirements.txt" .venv\bfreq.installed >nul 2>nul
+  if errorlevel 1 (
+    echo Installiere BeatFactory-Pakete ^(einmalig^) ...
+    "%VPY%" -m pip install -r "..\BeatFactory\requirements.txt" -q && copy /y "..\BeatFactory\requirements.txt" .venv\bfreq.installed >nul
+  )
+)
+
 if not exist ".env" copy ".env.example" ".env" >nul
 
 rem ---- Starten -------------------------------------------------------------
