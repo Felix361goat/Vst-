@@ -25,6 +25,9 @@ Hochladen: nur nach seinem „go“ – AUSSER `config.json` -> `"auto_upload": 
 | „Thumbnails analysieren“, „was klickt bei der Konkurrenz?“ | Agent **thumbnail-analyst** (market.py + thumbs.py + Kontaktbogen) |
 | „Backtest“, „würde das funktionieren?“ | Agent **backtester** → danach immer Agent **skeptiker** |
 | KI-Hintergrund fürs Thumbnail | `python tools/thumbgen.py NAME` (gratis, Cloudflare; keine Personen) |
+| „Thumbnails neu“, „Thumbnail-Test Ergebnis“ | `python tools/thumbstudio.py NAME --show` / `… result NAME A|B|C|gleich` |
+| neue Bilder für den Pool | `python tools/bilder.py detroit 10` (Pexels/Unsplash/Pixabay, Lizenz-JSON daneben) |
+| Prompt für ChatGPT-Bild (er macht es per Hand) | `python tools/thumbstudio.py prompt NAME` |
 Wenn in seinem Account der Skill **type-beat-packaging** verfügbar ist, darf der seo-texter ihn zusätzlich nutzen – die Styleguide-Regeln unten haben Vorrang.
 
 ## Format von `upload` in meta.json
@@ -50,7 +53,10 @@ Wenn in seinem Account der Skill **type-beat-packaging** verfügbar ist, darf de
 - **Vibe-Wörter** pro Lane in config.json (`genres.<lane>.vibes`); bevorzugt die, die laut `insights.py groups vibe` bei ihm klicken – aber variieren.
 - **Beschreibung:** Zeile 1 Kauf-Link, Zeile 2 Mail für Exclusives, dann 1–2 EIGENE Sätze (jedes Mal neu – der Prüfer blockt ≥ 60 % Ähnlichkeit), BPM/Key, `prod.`, Free-Bedingungen, Free-Beat-Link (MailerLite, `links.free_beat_signup`), max. 3 Hashtags, keine Keyword-Listen.
 - **Tags:** 5–12.
-- **Thumbnail:** 16:9, 1280×720, ein Hauptmotiv, Neon-Akzent, kein flaches Schwarz-Weiß, max. 1 Wort Text, nicht unten rechts.
+- **Thumbnail:** macht `tools/thumbstudio.py` (läuft in render.py mit): 3 Varianten A/B/C, A = Standard. Laut Recherche (69 Top-Thumbnails,
+  docs/THUMBNAILS.md) ist der Standard: EIN quadratisches Foto mittig auf Schwarz, KEIN Text, Handy-/Blitz-Look (Detroit) bzw.
+  Schwarz-Weiß mit Korn (Emotional), ein starkes Motiv (Geld, Auto, Becher, Rose, Person von hinten). Nichts unten rechts.
+  B/C ändern genau EINE Sache. Gewinner aus „Testen & vergleichen“: `python tools/thumbstudio.py result NAME B`.
   Personen nur aus echten, eigenen oder lizenzierten Fotos – KEINE KI-Gesichter echter Personen, KEINE Pressefotos/Albumcover. KI-Hintergründe ohne Gesichter sind ok.
 - **Drum-Sets & was er exportieren soll:** docs/DRUM_SETS_DETROIT_EMOTIONAL.md
 - **Samples:** Detroit lebt von Samples – ungeklärte Samples blockiert der Prüfer (Content ID). Melodien mit Sample: `_sample` im Dateinamen.

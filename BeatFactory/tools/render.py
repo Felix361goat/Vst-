@@ -120,15 +120,25 @@ def main():
         base = Path(meta["files"]["wav"]).stem
         try:
             make_thumb(cover, beat_dir / "thumbnail.jpg", thumb_text, cfg)
-            render_main(cover, audio, beat_dir / f"{base}_YOUTUBE.mp4", cfg)
+            studio = None
+            try:   # Thumbnail-Studio: 3 Varianten A/B/C (A = Standard + Videobild)
+                import thumbstudio
+                studio = thumbstudio.make_set(beat_dir, dict(meta), cfg, cover=cover)
+            except Exception as e:
+                print(f"  Thumbnail-Studio übersprungen: {e}")
+            frame = beat_dir / "thumbnail_A.jpg" if studio else cover
+            render_main(frame, audio, beat_dir / f"{base}_YOUTUBE.mp4", cfg)
             wish = (meta.get("upload") or {}).get("short_start_sec", meta.get("hook_start_sec", 0))  # Shorts-Agent darf den Ausschnitt wählen
             start = max(0.0, min(float(wish or 0), meta["duration_sec"] - cfg["video"]["short_seconds"]))
             render_short(cover, audio, beat_dir / f"{base}_SHORT.mp4", start, cfg)
         except RuntimeError as e:
             print(f"  FEHLER: {e}")
             continue
+        thumb_test = (bf.read_json(meta_p, {}).get("video") or {}).get("thumb_test") if studio else None
         meta["video"] = {"main": f"{base}_YOUTUBE.mp4", "short": f"{base}_SHORT.mp4", "thumbnail": "thumbnail.jpg",
                          "cover_used": cover.name}
+        if thumb_test:
+            meta["video"]["thumb_test"] = thumb_test
         if meta["status"] == "arranged":
             meta["status"] = "rendered"
         bf.write_json(meta_p, meta)
